@@ -44,13 +44,15 @@ stock_scanner_unified.py
   אין התראות כניסה חדשות כש-open_positions.json מחזיק 20 פוזיציות פתוחות. כל שינוי הפיך דרך משתנה סביבה.
   V9.7.9 audit: close>=EMA28 ו-EMA28 עולה חלים על כל מועמד, גם Double Bottom (EMA28_GLOBAL_FILTER_STRICT=True);
   סיכון ברירת מחדל לגודל פוזיציה 0.5% (RISK_PCT_PER_TRADE); בדיקת R:R>=ENTRY_MIN_RR גם בשער השליחה הסופי.
+  V9.7.10: תקרת גודל לקובצי המחקר ב-scanner_state (ברירת מחדל 80MB, GitHub דוחה קובץ מעל 100MB):
+  setup_evaluations_v2.csv ו-entry_quality_log.csv. השורות הישנות נמחקות ראשונות, ושורות SENT לא נמחקות לעולם.
 """
 
 # ============================================================
 # RESET VERIFIED FIX FILE — 2026-09-30 V9.3
 # This marker proves this is the rebuilt fixed file, not an old download copy.
 # ============================================================
-CODE_VERSION = "2026-11-24-v9.7.9-swing"
+CODE_VERSION = "2026-11-29-v9.7.10-swing"
 RESET_VERIFIED_FIX_FILE = True
 
 
@@ -1205,6 +1207,18 @@ PERF_CHECK_DAYS    = [5, 10, 20]  # Closed trading sessions, never calendar days
 SETUP_EVALUATIONS_CSV = _state_path(os.getenv("SETUP_EVALUATIONS_CSV", "setup_evaluations_v2.csv"))
 LEARNING_REPORT_FILE = _state_path(os.getenv("LEARNING_REPORT_FILE", "scanner_learning_report_v2.json"))
 RESEARCH_HISTORY_DAYS = max(180, int(os.getenv("RESEARCH_HISTORY_DAYS", "180")))
+# v9.7.10: scanner_state/ is committed after every run and GitHub rejects any file above 100 MB.
+# setup_evaluations_v2.csv grows ~4-5 MB per run (~5.3 KB per candidate row), so the 180-day window no longer fits.
+# Above the cap the oldest rows are removed until the file is at 90% of the cap; SENT rows are never removed.
+# Earlier rows remain in the daily scanner-state artifacts. Values outside 1-95 MB fall back to 80 MB.
+def _state_file_cap_mb(name: str, default: float = 80.0) -> float:
+    try:
+        value = float(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+    return value if math.isfinite(value) and 1.0 <= value <= 95.0 else default
+SETUP_EVAL_MAX_MB = _state_file_cap_mb("SETUP_EVAL_MAX_MB")
+ENTRY_QUALITY_LOG_MAX_MB = _state_file_cap_mb("ENTRY_QUALITY_LOG_MAX_MB")
 RESEARCH_SLIPPAGE_BPS = max(0.0, float(os.getenv("RESEARCH_SLIPPAGE_BPS", "5")))
 SHADOW_TRACKING_ENABLED = os.getenv("SHADOW_TRACKING_ENABLED", "True").lower() in ("1", "true", "yes")
 STRICT_PATTERN_STRUCTURE = os.getenv("STRICT_PATTERN_STRUCTURE", "False").lower() in ("1", "true", "yes")
@@ -1854,6 +1868,54 @@ def _atomic_write_json(path: str, data) -> None:
     _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2, default=str))
 
 
+def _enforce_csv_size_cap(path: str, max_mb: float, date_columns: tuple = ("date_sent", "observed_at", "date"),
+                          protect_stage: str = "SENT") -> dict:
+    """v9.7.10: keep a committed CSV below max_mb. Removes the oldest rows first (rows whose date cannot be parsed
+    count as oldest); rows with stage == protect_stage are never removed. Cell text is written back unchanged."""
+    result = {"file": os.path.basename(path or ""), "before": 0, "after": 0, "removed": 0, "status": "missing"}
+    if not path or not os.path.exists(path):
+        return result
+    limit = int(float(max_mb) * 1024 * 1024)
+    size = os.path.getsize(path)
+    if size <= limit:
+        result.update({"before": "-", "after": "-", "status": f"size_ok:{size / 1048576:.1f}MB"})
+        return result
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False, low_memory=False)
+        result["before"] = int(len(df))
+        stamp = pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns]")
+        for col in date_columns:
+            if col in df.columns:
+                parsed = pd.to_datetime(df[col], errors="coerce", utc=True).dt.tz_localize(None)
+                stamp = stamp.fillna(parsed)
+        protected = df["stage"].eq(protect_stage) if "stage" in df.columns else pd.Series(False, index=df.index)
+        order = stamp[~protected].sort_values(na_position="first", kind="stable").index.tolist()
+        target = int(limit * 0.9)
+        text = df.to_csv(index=False)
+        nbytes = len(text.encode("utf-8"))
+        dropped = 0
+        for _ in range(12):
+            if nbytes <= target or dropped >= len(order):
+                break
+            avg = nbytes / max(1, len(df) - dropped)
+            step = max(1, int(math.ceil((nbytes - target) / avg)))
+            dropped = min(len(order), dropped + step)
+            text = df.drop(index=order[:dropped]).to_csv(index=False)
+            nbytes = len(text.encode("utf-8"))
+        _atomic_write_text(path, text)
+        result["after"] = result["before"] - dropped
+        result["removed"] = dropped
+        result["status"] = (f"size_capped:{size / 1048576:.1f}MB->{nbytes / 1048576:.1f}MB"
+                            + ("" if nbytes <= limit else ":still_over_cap_protected_rows"))
+        log(f"🧹 Size cap {result['file']}: {size / 1048576:.1f} MB -> {nbytes / 1048576:.1f} MB "
+            f"(cap {max_mb:.0f} MB, removed {dropped} oldest rows, {protect_stage} rows kept)")
+        return result
+    except Exception as e:
+        result["status"] = f"error:{type(e).__name__}"
+        log(f"Size cap error {result['file']}: {type(e).__name__}: {e}")
+        return result
+
+
 def _prune_csv_by_date(path: str, date_column: str, cutoff_date) -> dict:
     result = {"file": os.path.basename(path), "before": 0, "after": 0, "removed": 0, "status": "missing"}
     if not path or not os.path.exists(path):
@@ -2058,6 +2120,8 @@ def cleanup_history_older_than_one_month() -> list[dict]:
     results.append(_prune_csv_by_date(ENTRY_QUALITY_LOG, "date", research_cutoff))
     results.append(_prune_csv_by_date(PRO_QUALITY_LOG, "timestamp", research_cutoff))
     results.append(_prune_csv_by_date(SETUP_EVALUATIONS_CSV, "date_sent", research_cutoff))
+    results.append(_enforce_csv_size_cap(SETUP_EVALUATIONS_CSV, SETUP_EVAL_MAX_MB))
+    results.append(_enforce_csv_size_cap(ENTRY_QUALITY_LOG, ENTRY_QUALITY_LOG_MAX_MB))
     results.append(_prune_csv_by_date(SIGNALS_CSV, "Time", cutoff))
     results.append(_prune_csv_by_date(PERFORMANCE_CSV, "date_sent", research_cutoff))
     results.append(_prune_alert_history_json(ALERT_HISTORY_FILE, cutoff))
@@ -12630,6 +12694,7 @@ def _flush_setup_evaluations() -> None:
     _atomic_write_text(SETUP_EVALUATIONS_CSV, pd.DataFrame(list(rows.values()), columns=_evaluation_columns()).to_csv(index=False))
     log(f"Research observations saved: {len(_EVALUATION_BUFFER)} updates, {len(rows)} total")
     _EVALUATION_BUFFER.clear()
+    _enforce_csv_size_cap(SETUP_EVALUATIONS_CSV, SETUP_EVAL_MAX_MB)
 
 
 def evaluate_setup_path(price_df: pd.DataFrame, observation: dict, horizons=None) -> dict:
@@ -12789,6 +12854,7 @@ def _update_setup_evaluations() -> None:
     if changed:
         _atomic_write_text(SETUP_EVALUATIONS_CSV, observations.to_csv(index=False))
         log(f"Research performance updated: {len(observations)} observations")
+        _enforce_csv_size_cap(SETUP_EVALUATIONS_CSV, SETUP_EVAL_MAX_MB)
 
 
 def _alert_rank_value(alert: dict) -> float:
@@ -13845,4 +13911,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# END OF FILE - stock_scanner_unified.py v9.7.9 (2026-11-24)
+# END OF FILE - stock_scanner_unified.py v9.7.10 (2026-11-29)
