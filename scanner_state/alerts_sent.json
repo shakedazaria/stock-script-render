@@ -1,26 +1,4 @@
 {
-  "NOV": {
-    "time": 1793184976.887193,
-    "patterns": [
-      {
-        "name": "Darvas Box Breakout",
-        "level": 20.55,
-        "time": 1793184976.887193
-      }
-    ]
-  },
-  "NOV_Darvas Box Breakout_66": "2026-10-28T10:56:16.887195",
-  "RS": {
-    "time": 1793272068.822279,
-    "patterns": [
-      {
-        "name": "Flat Base / Rectangle Breakout",
-        "level": 437.17999,
-        "time": 1793272068.822279
-      }
-    ]
-  },
-  "RS_Flat Base / Rectangle Breakout_66": "2026-10-29T11:07:48.822281",
   "THG": {
     "time": 1793532624.309429,
     "patterns": [
