@@ -1,15 +1,4 @@
 {
-  "THG": {
-    "time": 1793532624.309429,
-    "patterns": [
-      {
-        "name": "EMA21/MA50 Pullback Bounce",
-        "level": 242.089996,
-        "time": 1793532624.309429
-      }
-    ]
-  },
-  "THG_EMA21/MA50 Pullback Bounce_66": "2026-11-01T11:30:24.309432",
   "KO": {
     "time": 1793706691.33646,
     "patterns": [
@@ -53,5 +42,16 @@
       }
     ]
   },
-  "RSG_Breakout Retest Entry_66": "2026-11-12T12:07:20.341870"
+  "RSG_Breakout Retest Entry_66": "2026-11-12T12:07:20.341870",
+  "SWIM": {
+    "time": 1796164607.15351,
+    "patterns": [
+      {
+        "name": "Darvas Box Breakout",
+        "level": 8.57,
+        "time": 1796164607.15351
+      }
+    ]
+  },
+  "SWIM_Darvas Box Breakout_66": "2026-12-01T22:36:47.153512"
 }
