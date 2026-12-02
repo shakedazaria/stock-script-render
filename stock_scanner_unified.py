@@ -46,13 +46,18 @@ stock_scanner_unified.py
   סיכון ברירת מחדל לגודל פוזיציה 0.5% (RISK_PCT_PER_TRADE); בדיקת R:R>=ENTRY_MIN_RR גם בשער השליחה הסופי.
   V9.7.10: תקרת גודל לקובצי המחקר ב-scanner_state (ברירת מחדל 80MB, GitHub דוחה קובץ מעל 100MB):
   setup_evaluations_v2.csv ו-entry_quality_log.csv. השורות הישנות נמחקות ראשונות, ושורות SENT לא נמחקות לעולם.
+  V9.8.0: מנוע תחתית והיפוך ל-QQQ (^NDX + מחזור ^IXIC, גיבוי QQQ) — מדריך הקצאת הון מאקרו לצד הסורק:
+  ARMED בירידה של 10% משיא סגירה 52 שבועות; שלב 1 (30%) ב-FTD לפי IBD + סגירה מעל MA50, רק כשהירידה עדיין 5% ומעלה
+  (אחרת חזרה ל-DORMANT בלי מייל); שלב 2 (70%) אחרי 10 ימי מסחר עם סגירה מעל סגירת שלב 1 ומעל MA50;
+  שלב 3 (100%) בירידה קטנה מ-5%; כישלון (0%) בסגירה מתחת לשפל שלפני שלב 1. מייל אחד לכל מעבר,
+  באנר מצב במיילים היומיים, מצב ב-scanner_state/qqq_reversal_state.json. לא משנה סטאפי מניות (QQQ_REVERSAL_ENABLED).
 """
 
 # ============================================================
 # RESET VERIFIED FIX FILE — 2026-09-30 V9.3
 # This marker proves this is the rebuilt fixed file, not an old download copy.
 # ============================================================
-CODE_VERSION = "2026-11-29-v9.7.10-swing"
+CODE_VERSION = "2026-12-02-v9.8.0-swing"
 RESET_VERIFIED_FIX_FILE = True
 
 
@@ -12394,7 +12399,7 @@ def _mail_daily_summary(stats: dict, filter_stats: dict, regime: dict,
     body += _mail_section("משפך הסינון", _mail_rows(run_rows))
     body += _mail_section("פירוט דחיות בסריקה מלאה", _mail_rows(reject_rows), "muted")
     body += _mail_section("מצב השוק", f'<p style="font-size:13px;color:#c5d0e0;line-height:1.9;margin:0;">{_mail_text(regime.get("summary", "מצב שוק לא ידוע"))}</p>')
-    return _mail_document("סיכום הסריקה היומי", now_str, _mail_card(headline, body, "דוח פעילות הסורק"),
+    return _mail_document("סיכום הסריקה היומי", now_str, _qqq_reversal_banner_html() + _mail_card(headline, body, "דוח פעילות הסורק"),
                           eyebrow="DAILY SCAN REPORT", preheader=note or headline)
 
 def _canonical_pattern_name(alert: dict) -> str:
@@ -13124,7 +13129,7 @@ def send_email_alerts(alerts: list[dict]) -> dict:
             msg["Subject"] = f"⭐ PROFESSIONAL READY {a.get('ticker','')} | {a.get('pattern_type','')} | Quality {_mail_float(a.get('score',0)):.1f}"
         else:
             msg["Subject"] = f"🚀 {len(alerts)} Entry Ready סטאפים — {subj_str}"
-        html_body = _mail_document("סטאפים חדשים", f"{len(alerts)} סטאפים לשליחה · {now_str}", cards,
+        html_body = _mail_document("סטאפים חדשים", f"{len(alerts)} סטאפים לשליחה · {now_str}", _qqq_reversal_banner_html() + cards,
                                    eyebrow="ENTRY READY SETUPS",
                                    preheader=f"{len(alerts)} סטאפים: " + ", ".join(str(a.get("ticker", "")) for a in alerts))
         _attach_mail_content(msg, html_body)
@@ -13536,6 +13541,514 @@ def _run_saturday_maintenance_if_due() -> bool:
     return True
 
 
+# ============================================================
+#  v9.8.0 — QQQ / Nasdaq-100 Market Bottom & Reversal Engine
+#  Macro capital-allocation guide that runs alongside the stock scanner. It never blocks, filters
+#  or re-ranks stock setups; it only sends its own transition e-mails and adds a status banner.
+#  Rule validated on 1985-2026 data (qqq_bottom_research.py; replay of this engine with the v9.8.0 rules:
+#  43 TIER_1, 23 TIER_2, 31 TIER_3, 12 FAILED; all 9 major bottoms caught):
+#    ARMED   close <= 90% of the 52-week closing high
+#    TIER_1  IBD follow-through day in the live rally attempt (Day 4+, gain >= 1.25%, Nasdaq volume above
+#            the prior session; an undercut of the Day-1 low restarts the attempt) AND close > MA50,
+#            while the drawdown is still >= 5% (otherwise ARMED -> DORMANT without an e-mail)
+#  Transitions after TIER_1 (same resets as the research): FAILED -> ARMED on a close below the lowest close
+#  between arming and TIER_1 (pre_signal_low); TIER_3_COMPLETE -> DORMANT when the drawdown is above -5%.
+#  TIER_2: 10+ sessions after TIER_1 with close > TIER_1 close and > MA50, pre_signal_low not broken.
+#  The state is replayed from the full daily history on every run (exact research parity); the state file
+#  records the last processed bar and the e-mails already sent, so every transition is e-mailed once.
+# ============================================================
+QQQ_REVERSAL_ENABLED = os.getenv("QQQ_REVERSAL_ENABLED", "True").lower() in ("1", "true", "yes")
+QQQ_REVERSAL_STATE_FILE = _state_path(os.getenv("QQQ_REVERSAL_STATE_FILE", "qqq_reversal_state.json"))
+QQQ_REV_ARM_DRAWDOWN = 0.10          # research-validated values; changing them breaks parity with the 41-year test
+QQQ_REV_RESET_DRAWDOWN = 0.05
+QQQ_REV_HIGH_WINDOW = 252
+QQQ_REV_MA_WINDOW = 50
+QQQ_REV_FTD_MIN_DAY = 4
+QQQ_REV_FTD_MIN_GAIN = 0.0125
+QQQ_REV_TIER2_SESSIONS = 10
+# v9.8.0 rules chosen on the 41-year comparison (current vs modified, see qqq_research): TIER_1 only while the drawdown
+# is still >= 5% (ARMED -> DORMANT when the index recovers above -5% without TIER_1, no e-mail), and TIER_2 only by
+# the 10-session rule. None / True restore the research behaviour (68 TIER_1 dates identical to qqq_bottom_research.py).
+QQQ_REV_TIER1_MIN_DRAWDOWN = 0.05
+QQQ_REV_TIER2_SECOND_FTD = False
+QQQ_REV_WARMUP_BARS = 60
+QQQ_REV_MIN_BARS = 400
+QQQ_REV_MAX_SEND_ATTEMPTS = 3
+QQQ_REV_EXPOSURE = {"TIER_1": 30, "TIER_2": 70, "TIER_3_COMPLETE": 100, "FAILED": 0}
+QQQ_REV_EMAIL_EVENTS = ("TIER_1", "TIER_2", "TIER_3_COMPLETE", "FAILED")
+QQQ_REV_STATE_LABEL = {"DORMANT": "DORMANT", "ARMED": "ARMED", "TIER_1": "שלב 1", "TIER_2": "שלב 2"}
+# Historical facts quoted in the e-mails: replay of this engine (v9.8.0 rules) on ^NDX + ^IXIC volume,
+# 01.10.1985-01.12.2026; mae60 = largest fall below the TIER_1 close within the next 60 sessions.
+QQQ_REV_RESEARCH_FACTS = {
+    "alerts": 43, "tier3": 31, "failed": 12, "fail_pct": 28, "tier2": 23, "tier2_tier3": 16, "tier2_failed": 7,
+    "tier2_failed_2000": 3, "tier2_failed_2022": 3, "tier2_failed_2008": 1,
+    "mae60_median_pct": 3.3, "mae60_worst_pct": 48.7, "mae60_worst_month": "01.2001",
+}
+_QQQ_REVERSAL_STATUS: dict = {}
+
+
+def _qqq_rev_d(value) -> str:
+    """ISO date -> dd.mm.yyyy for Hebrew text."""
+    try:
+        return pd.Timestamp(value).strftime("%d.%m.%Y")
+    except Exception:
+        return str(value or "")
+
+
+def _qqq_rev_pct(value, decimals: int = 1) -> str:
+    """Unsigned percent for Hebrew sentences ('ירידה של 11.9%', 'עלייה של 2.63%')."""
+    try:
+        return _mail_number(abs(float(value)), decimals, suffix="%", scale=100)
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _qqq_reversal_replay(frame: pd.DataFrame) -> dict:
+    """Deterministic replay of the state machine over closed daily bars (oldest first).
+
+    frame needs close/high/low/volume. Pure function: no I/O and no e-mail. Returns
+    {"state", "events", "ctx", "last"}; events are every transition with its bar date and levels.
+    """
+    df = frame.sort_index()
+    c = pd.to_numeric(df["close"], errors="coerce").to_numpy(dtype=float)
+    h = pd.to_numeric(df["high"], errors="coerce").to_numpy(dtype=float) if "high" in df else c.copy()
+    l = pd.to_numeric(df["low"], errors="coerce").to_numpy(dtype=float) if "low" in df else c.copy()
+    v = pd.to_numeric(df["volume"], errors="coerce").to_numpy(dtype=float) if "volume" in df else np.full(len(c), np.nan)
+    h = np.where(np.isfinite(h) & (h > 0), h, c)
+    l = np.where(np.isfinite(l) & (l > 0), l, c)
+    h, l = np.maximum(h, c), np.minimum(l, c)
+    v = np.where(np.isfinite(v) & (v > 0), v, np.nan)
+    hi52 = pd.Series(c).rolling(QQQ_REV_HIGH_WINDOW, min_periods=1).max().to_numpy()
+    ma50 = pd.Series(c).rolling(QQQ_REV_MA_WINDOW).mean().to_numpy()
+    dates = [pd.Timestamp(x).date().isoformat() for x in df.index]
+    n = len(c)
+    ctx: dict = {}
+    events: list[dict] = []
+    state = "DORMANT"
+
+    def num(x):
+        return float(x) if x is not None and np.isfinite(x) else None
+
+    def reversal_day(t: int) -> bool:
+        if c[t] > c[t - 1]:
+            return True
+        rng = h[t] - l[t]
+        return bool(rng > 0 and (c[t] - l[t]) / rng >= 0.5)
+
+    def arm(t: int) -> None:
+        ctx.clear()
+        ctx.update(armed_t=t, low_close=c[t], low_t=t, day1=None, d1low=None, ftd_seen=False,
+                   ftd_t=None, ftd_day=None, ftd_gain=None)
+        if reversal_day(t):
+            ctx.update(day1=t, d1low=l[t])
+
+    def ftd_step(t: int) -> bool:
+        """IBD rally attempt; True on a follow-through day."""
+        if c[t] < ctx["low_close"]:
+            ctx.update(low_close=c[t], low_t=t)
+        if ctx["day1"] is not None and l[t] < ctx["d1low"]:
+            ctx["ftd_seen"] = False
+            ctx.update(day1=t, d1low=l[t]) if reversal_day(t) else ctx.update(day1=None, d1low=None)
+            return False
+        if ctx["day1"] is None:
+            if reversal_day(t):
+                ctx.update(day1=t, d1low=l[t])
+            return False
+        day = t - ctx["day1"] + 1
+        gain = c[t] / c[t - 1] - 1
+        volume_up = bool(np.isfinite(v[t]) and np.isfinite(v[t - 1]) and v[t] > v[t - 1])
+        if day >= QQQ_REV_FTD_MIN_DAY and gain >= QQQ_REV_FTD_MIN_GAIN and volume_up:
+            if not ctx["ftd_seen"]:
+                ctx.update(ftd_t=t, ftd_day=int(day), ftd_gain=float(gain))
+            ctx["ftd_seen"] = True
+            return True
+        return False
+
+    def event(kind: str, t: int, **extra) -> None:
+        events.append({"type": kind, "date": dates[t], "t": int(t), "close": num(c[t]), "high_52w": num(hi52[t]),
+                       "drawdown": num(c[t] / hi52[t] - 1), "ma50": num(ma50[t]), **extra})
+
+    for t in range(max(1, QQQ_REV_WARMUP_BARS), n):
+        if not np.isfinite(c[t]) or not np.isfinite(c[t - 1]):
+            continue
+        dd = c[t] / hi52[t] - 1
+        new_high = c[t] >= hi52[t]
+        if state == "DORMANT":
+            if dd > -QQQ_REV_ARM_DRAWDOWN:
+                continue
+            arm(t)
+            state = "ARMED"
+            event("ARMED", t)
+        if state == "ARMED":
+            if new_high and t > ctx["armed_t"]:
+                state = "DORMANT"
+                event("DORMANT_NO_SIGNAL", t, armed_date=dates[ctx["armed_t"]])
+                ctx.clear()
+                continue
+            if QQQ_REV_TIER1_MIN_DRAWDOWN is not None and t > ctx["armed_t"] and dd > -QQQ_REV_TIER1_MIN_DRAWDOWN:
+                state = "DORMANT"
+                event("DORMANT_RECOVERED", t, armed_date=dates[ctx["armed_t"]])
+                ctx.clear()
+                continue
+            ftd_step(t)
+            if ctx["ftd_seen"] and np.isfinite(ma50[t]) and c[t] > ma50[t]:
+                state = "TIER_1"
+                ctx.update(pre_signal_low=float(ctx["low_close"]), pre_signal_low_date=dates[ctx["low_t"]],
+                           tier1_t=t, tier1_close=float(c[t]), tier2_t=None, tier2_reason=None)
+                event("TIER_1", t, pre_signal_low=ctx["pre_signal_low"], pre_signal_low_date=ctx["pre_signal_low_date"],
+                      armed_date=dates[ctx["armed_t"]], ftd_date=dates[ctx["ftd_t"]], ftd_day=ctx["ftd_day"],
+                      ftd_gain=ctx["ftd_gain"])
+            continue
+        # TIER_1 / TIER_2
+        if c[t] < ctx["pre_signal_low"]:
+            event("FAILED", t, from_state=state, pre_signal_low=ctx["pre_signal_low"],
+                  pre_signal_low_date=ctx["pre_signal_low_date"], tier1_date=dates[ctx["tier1_t"]],
+                  tier1_close=ctx["tier1_close"])
+            arm(t)                      # a new rally attempt starts from this session
+            state = "ARMED"
+            continue
+        if dd > -QQQ_REV_RESET_DRAWDOWN:
+            event("TIER_3_COMPLETE", t, from_state=state, pre_signal_low=ctx["pre_signal_low"],
+                  tier1_date=dates[ctx["tier1_t"]], tier1_close=ctx["tier1_close"],
+                  tier2_date=dates[ctx["tier2_t"]] if ctx.get("tier2_t") is not None else None,
+                  gain_since_tier1=num(c[t] / ctx["tier1_close"] - 1))
+            state = "DORMANT"
+            ctx.clear()
+            continue
+        further_ftd = ftd_step(t)
+        if state == "TIER_1":
+            above = bool(c[t] > ctx["tier1_close"] and np.isfinite(ma50[t]) and c[t] > ma50[t])
+            sessions = t - ctx["tier1_t"]
+            by_time = above and sessions >= QQQ_REV_TIER2_SESSIONS
+            by_ftd = above and further_ftd and QQQ_REV_TIER2_SECOND_FTD
+            if by_time or by_ftd:
+                state = "TIER_2"
+                ctx.update(tier2_t=t, tier2_reason="second_ftd" if by_ftd else "ten_sessions")
+                event("TIER_2", t, reason=ctx["tier2_reason"], sessions_since_tier1=int(sessions),
+                      pre_signal_low=ctx["pre_signal_low"], tier1_date=dates[ctx["tier1_t"]],
+                      tier1_close=ctx["tier1_close"], gain_since_tier1=num(c[t] / ctx["tier1_close"] - 1),
+                      ftd_gain=num(c[t] / c[t - 1] - 1) if by_ftd else None)
+
+    last_t = n - 1
+    last = {"date": dates[last_t] if n else None, "close": num(c[last_t]) if n else None,
+            "high_52w": num(hi52[last_t]) if n else None,
+            "drawdown": num(c[last_t] / hi52[last_t] - 1) if n else None, "ma50": num(ma50[last_t]) if n else None}
+    live = {}
+    if state != "DORMANT" and ctx:
+        live = {"armed_date": dates[ctx["armed_t"]], "correction_low_close": num(ctx["low_close"]),
+                "correction_low_date": dates[ctx["low_t"]],
+                "rally_day1": dates[ctx["day1"]] if ctx.get("day1") is not None else None,
+                "rally_day": int(last_t - ctx["day1"] + 1) if ctx.get("day1") is not None else None,
+                "ftd_in_attempt": bool(ctx.get("ftd_seen")),
+                "ftd_date": dates[ctx["ftd_t"]] if ctx.get("ftd_seen") and ctx.get("ftd_t") is not None else None,
+                "pre_signal_low": ctx.get("pre_signal_low"), "pre_signal_low_date": ctx.get("pre_signal_low_date"),
+                "tier1_date": dates[ctx["tier1_t"]] if ctx.get("tier1_t") is not None else None,
+                "tier1_close": ctx.get("tier1_close"),
+                "tier2_date": dates[ctx["tier2_t"]] if ctx.get("tier2_t") is not None else None,
+                "tier2_reason": ctx.get("tier2_reason")}
+    return {"state": state, "events": events, "last": last, "live": live}
+
+
+def _qqq_rev_download(symbol: str, period: str = "max", retries: int = 3) -> pd.DataFrame | None:
+    """Closed daily bars from Yahoo (unadjusted), date-only index."""
+    for attempt in range(retries):
+        try:
+            df = _closed_daily_frame(_normalize_yfinance_df(yf.download(
+                symbol, period=period, interval="1d", progress=False, auto_adjust=False, threads=False, timeout=30)))
+            if df is not None and not df.empty:
+                df = df.copy()
+                df.index = pd.to_datetime([pd.Timestamp(x).date() for x in df.index])
+                return df.loc[~df.index.duplicated(keep="last")].sort_index()
+        except Exception as exc:
+            log(f"QQQ reversal: {symbol} download attempt {attempt + 1} failed: {type(exc).__name__}")
+        if attempt + 1 < retries:
+            time.sleep(2.0 * (attempt + 1))
+    return None
+
+
+def _qqq_reversal_fetch() -> tuple[pd.DataFrame | None, str, float | None]:
+    """^NDX OHLC + ^IXIC volume (research parity); QQQ OHLCV as a consistent fallback.
+    Returns (frame, source, qqq_per_ndx) where qqq_per_ndx converts NDX levels to QQQ dollars."""
+    ndx = _qqq_rev_download("^NDX")
+    ixic = _qqq_rev_download("^IXIC") if ndx is not None else None
+    qqq = _qqq_rev_download("QQQ", period="max" if ndx is None or ixic is None else "3mo")
+    if ndx is not None and ixic is not None and "volume" in ixic.columns:
+        frame = ndx[["open", "high", "low", "close"]].join(ixic["volume"], how="left")
+        source = "^NDX + ^IXIC volume"
+        ratio = None
+        if qqq is not None:
+            common = qqq.index.intersection(frame.index)
+            if len(common):
+                d = common[-1]
+                ratio = float(qqq.loc[d, "close"]) / float(frame.loc[d, "close"])
+    elif qqq is not None and {"high", "low", "close", "volume"}.issubset(qqq.columns):
+        frame = qqq[["open", "high", "low", "close", "volume"]].copy()
+        source = "QQQ (fallback: price + volume)"
+        ratio = 1.0
+    else:
+        return None, "unavailable", None
+    # A trailing bar without volume is not final for the FTD rule yet (at most 3 bars are held back).
+    for _ in range(3):
+        if len(frame) and not (np.isfinite(frame["volume"].iloc[-1]) and frame["volume"].iloc[-1] > 0):
+            frame = frame.iloc[:-1]
+    return frame, source, (ratio if ratio is not None and np.isfinite(ratio) and ratio > 0 else None)
+
+
+def _load_qqq_reversal_state() -> dict:
+    try:
+        with open(QQQ_REVERSAL_STATE_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:
+        log(f"QQQ reversal: state file unreadable ({type(exc).__name__}) — re-initialising silently")
+        return {}
+
+
+def _qqq_rev_level(value, source: str, ratio) -> str:
+    """'NDX 25,028.98 · QQQ ≈ $610.40' (or '$610.40' when QQQ itself is the series)."""
+    if value is None:
+        return "—"
+    if str(source).startswith("QQQ"):
+        return _mail_number(value, prefix="$")
+    text = f"NDX {_mail_number(value)}"
+    if ratio:
+        text += f" · QQQ ≈ {_mail_number(float(value) * float(ratio), prefix='$')}"
+    return text
+
+
+def _qqq_rev_exposure(events: list) -> tuple:
+    """Recommended exposure from the most recent tier/failure event: (pct, event) or (None, None)."""
+    for e in reversed(events or []):
+        if isinstance(e, dict) and e.get("type") in QQQ_REV_EXPOSURE:
+            return QQQ_REV_EXPOSURE[e["type"]], e
+    return None, None
+
+
+def _qqq_rev_plan_items(source: str, ratio, tier1_close, pre_signal_low, drawdown) -> list[str]:
+    return [
+        f"שלב 2 (70%): 10 ימי מסחר או יותר אחרי שלב 1, עם סגירה מעל סגירת שלב 1 ({_qqq_rev_level(tier1_close, source, ratio)}) "
+        f"ומעל MA50, כשהסטופ המבני לא נשבר.",
+        f"שלב 3 (100%): הירידה משיא הסגירה של 52 השבועות קטנה מ-5% (כרגע {_qqq_rev_pct(drawdown)}).",
+        f"ביטול (0%): סגירה מתחת לסטופ המבני {_qqq_rev_level(pre_signal_low, source, ratio)}.",
+    ]
+
+
+@_nonfatal_mail
+def send_qqq_reversal_email(event: dict, source: str = "", ratio=None) -> dict:
+    """Dedicated transition e-mail (TIER_1 30%, TIER_2 70%, TIER_3 100%, FAILED 0%)."""
+    kind = event.get("type")
+    if kind not in QQQ_REV_EMAIL_EVENTS:
+        return _mail_status("skipped")
+    if not _email_configured():
+        return _mail_status("disabled", refused=len(TO_EMAILS))
+    f = QQQ_REV_RESEARCH_FACTS
+    bar = _qqq_rev_d(event.get("date"))
+    stop = event.get("pre_signal_low")
+    dd_text = _qqq_rev_pct(event.get("drawdown"))
+    common_rows = [
+        ("סגירת המדד", _qqq_rev_level(event.get("close"), source, ratio)),
+        ("שיא סגירה 52 שבועות", _qqq_rev_level(event.get("high_52w"), source, ratio)),
+        ("MA50", _qqq_rev_level(event.get("ma50"), source, ratio)),
+        ("נר סגור", bar),
+        ("מקור נתונים", source or "—"),
+    ]
+    if kind == "TIER_1":
+        title, tone, pill = "QQQ Market Reversal Confirmed", "green", "שלב 1 · חשיפה 30%"
+        subject = f"📈 QQQ Market Reversal Confirmed — שלב 1: חשיפה מומלצת 30% — {bar}"
+        lead = (f"נמצא Follow-Through Day ב-{_qqq_rev_d(event.get('ftd_date'))} (יום {event.get('ftd_day')} בניסיון הראלי, "
+                f"עלייה של {_qqq_rev_pct(event.get('ftd_gain'), 2)} במחזור גבוה מהיום הקודם), "
+                f"והמדד נסגר מעל MA50. המלצה: חשיפה התחלתית של 30% מההון המיועד ל-QQQ.")
+        metrics = [("חשיפה מומלצת", "30%", "green"), ("סטופ מבני", _mail_number(stop), "red"),
+                   ("ירידה משיא 52 ש'", dd_text, "amber"), ("סגירה", _mail_number(event.get("close")), "blue")]
+        rows = [("שפל הסגירה של התיקון (סטופ מבני)", f"{_qqq_rev_level(stop, source, ratio)} · {_qqq_rev_d(event.get('pre_signal_low_date'))}"),
+                ("חימוש (ירידה של 10%)", _qqq_rev_d(event.get("armed_date")))] + common_rows
+        sections = _mail_section("למה בהדרגה ולא 100% מיד", _mail_list([
+            f"ב-41 שנים (1985–2026) היו {f['alerts']} התראות שלב 1: {f['tier3']} הגיעו לשלב 3 (100%), {f['failed']} נכשלו ({f['fail_pct']}%) — סגירה מתחת לסטופ המבני.",
+            "בשוקי דובים ארוכים ההתראות נכשלו ברצף: 2000–02 כל 5, ‏2022 כל 3.",
+            f"חציון הירידה המקסימלית ב-60 הימים שאחרי התראה: {f['mae60_median_pct']}%; המקרה הגרוע: {f['mae60_worst_pct']}% ({f['mae60_worst_month']}).",
+            "כניסה חלקית מגבילה את הנזק אם ההיפוך נכשל, ומשאירה מקום להגדיל כשהמגמה מוכיחה את עצמה.",
+        ]), "amber")
+        sections += _mail_section("התוכנית מכאן", _mail_list(_qqq_rev_plan_items(
+            source, ratio, event.get("close"), stop, event.get("drawdown"))))
+    elif kind == "TIER_2":
+        title, tone, pill = "QQQ שלב 2 — העלאת חשיפה ל-70%", "green", "שלב 2 · חשיפה 70%"
+        subject = f"📈 QQQ שלב 2 — העלאת חשיפה ל-70% — {bar}"
+        if event.get("reason") == "second_ftd":
+            why = (f"FTD נוסף ב-{bar}: עלייה של {_qqq_rev_pct(event.get('ftd_gain'), 2)} במחזור גבוה מהיום הקודם, "
+                   f"סגירה מעל סגירת שלב 1 ומעל MA50.")
+        else:
+            why = (f"עברו {event.get('sessions_since_tier1')} ימי מסחר מאז שלב 1 ({_qqq_rev_d(event.get('tier1_date'))}), "
+                   f"והסגירה מעל סגירת שלב 1 ומעל MA50.")
+        lead = why + " הסטופ המבני לא נשבר. המלצה: העלאת החשיפה ל-70%."
+        metrics = [("חשיפה מומלצת", "70%", "green"), ("סטופ מבני", _mail_number(stop), "red"),
+                   ("מאז שלב 1", _mail_number(event.get("gain_since_tier1"), 1, suffix="%", scale=100, signed=True), "blue"),
+                   ("ירידה משיא 52 ש'", dd_text, "amber")]
+        rows = [("שלב 1", f"{_qqq_rev_d(event.get('tier1_date'))} · {_qqq_rev_level(event.get('tier1_close'), source, ratio)}"),
+                ("סטופ מבני", _qqq_rev_level(stop, source, ratio))] + common_rows
+        sections = _mail_section("התוכנית מכאן", _mail_list(_qqq_rev_plan_items(
+            source, ratio, event.get("tier1_close"), stop, event.get("drawdown"))[1:]))
+        sections += _mail_section("רקע היסטורי", _mail_list([
+            f"ב-41 שנים {f['tier2']} מתוך {f['alerts']} התראות שלב 1 הגיעו לשלב 2: {f['tier2_tier3']} מהן הגיעו לשלב 3, "
+            f"ו-{f['tier2_failed']} נכשלו אחרי שלב 2 ({f['tier2_failed_2000']} ב-2000–02, {f['tier2_failed_2022']} ב-2022, "
+            f"{f['tier2_failed_2008']} ב-2008). הסטופ המבני נשאר בתוקף."]), "muted")
+    elif kind == "TIER_3_COMPLETE":
+        title, tone, pill = "QQQ שלב 3 — חשיפה מלאה 100%", "green", "שלב 3 · 100%"
+        subject = f"✅ QQQ שלב 3 — חשיפה מלאה 100%, המגמה השורית חזרה — {bar}"
+        lead = (f"הירידה משיא הסגירה של 52 השבועות קטנה מ-5% ({dd_text}). לפי הגדרת המנוע המגמה השורית חזרה: "
+                f"המלצה לחשיפה מלאה (100%). המנוע חוזר למצב DORMANT עד תיקון הבא של 10%.")
+        metrics = [("חשיפה מומלצת", "100%", "green"),
+                   ("מאז שלב 1", _mail_number(event.get("gain_since_tier1"), 1, suffix="%", scale=100, signed=True), "blue"),
+                   ("ירידה משיא 52 ש'", dd_text, "muted"), ("סגירה", _mail_number(event.get("close")), "blue")]
+        rows = [("שלב 1", f"{_qqq_rev_d(event.get('tier1_date'))} · {_qqq_rev_level(event.get('tier1_close'), source, ratio)}"),
+                ("שלב 2", _qqq_rev_d(event.get("tier2_date")) if event.get("tier2_date") else "לא הושג — מעבר ישיר משלב 1")] + common_rows
+        sections = ""
+    else:  # FAILED
+        title, tone, pill = "QQQ Reversal Failed — הורדת חשיפה ל-0%", "red", "כישלון · 0%"
+        subject = f"⚠️ QQQ Reversal Failed — הורדת חשיפה ל-0% — {bar}"
+        lead = (f"הסגירה ({_qqq_rev_level(event.get('close'), source, ratio)}) נמוכה מהסטופ המבני "
+                f"({_qqq_rev_level(stop, source, ratio)}, השפל שלפני שלב 1 מ-{_qqq_rev_d(event.get('tier1_date'))}). "
+                f"ההיפוך נכשל: המלצה להוריד את החשיפה ל-0%. המנוע חזר ל-ARMED ומחפש ניסיון ראלי חדש (FTD + סגירה מעל MA50).")
+        metrics = [("חשיפה מומלצת", "0%", "red"), ("סטופ שנשבר", _mail_number(stop), "red"),
+                   ("ירידה משיא 52 ש'", dd_text, "amber"), ("סגירה", _mail_number(event.get("close")), "blue")]
+        rows = [("שלב 1", f"{_qqq_rev_d(event.get('tier1_date'))} · {_qqq_rev_level(event.get('tier1_close'), source, ratio)}"),
+                ("נכשל מתוך", QQQ_REV_STATE_LABEL.get(event.get("from_state"), event.get("from_state") or "—"))] + common_rows
+        sections = _mail_section("רקע היסטורי", _mail_list([
+            f"ב-41 שנים נכשלו {f['failed']} מתוך {f['alerts']} התראות שלב 1 ({f['fail_pct']}%). בשוקי דובים ארוכים הכישלונות הגיעו ברצף; "
+            "אחרי כל אחת מ-9 התחתיות הגדולות (1987–2025) ההתראה הראשונה הגיעה לשלב 3."]), "muted")
+    body = f'<p style="color:#c5d0e0;font-size:14px;line-height:1.9;margin:16px 0 0;">{_mail_text(lead)}</p>'
+    body += _mail_metrics(metrics)
+    body += _mail_rows(rows)
+    body += sections
+    body += ('<p style="color:#8b9ab1;font-size:11px;line-height:1.8;margin:16px 0 0;">'
+             'מנוע מאקרו להקצאת הון ב-QQQ. אינו משנה, חוסם או מדרג את סטאפי המניות.</p>')
+    html = _mail_document(title, f"Nasdaq-100 · נר {bar}", _mail_card(title, body, "Market Bottom & Reversal Engine", _mail_pill(pill, tone)),
+                          eyebrow="QQQ MACRO ALLOCATION", preheader=lead)
+    msg = MIMEMultipart("alternative")
+    msg["From"] = FROM_EMAIL
+    msg["To"] = ", ".join(TO_EMAILS)
+    msg["Subject"] = subject
+    _attach_mail_content(msg, html)
+    return _smtp_deliver(msg, f"qqq_reversal_{kind.lower()}")
+
+
+def _qqq_reversal_banner_html() -> str:
+    """Compact macro banner for the daily e-mails while ARMED / TIER_1 / TIER_2. Never raises."""
+    try:
+        s = _QQQ_REVERSAL_STATUS if isinstance(_QQQ_REVERSAL_STATUS, dict) else {}
+        state = s.get("state")
+        if not QQQ_REVERSAL_ENABLED or state not in ("ARMED", "TIER_1", "TIER_2"):
+            return ""
+        source, ratio = s.get("data_source", ""), s.get("qqq_per_ndx")
+        live = s.get("live") if isinstance(s.get("live"), dict) else {}
+        dd = _qqq_rev_pct(s.get("drawdown"))
+        if state == "ARMED":
+            head = f"מצב מאקרו QQQ: ARMED — ממתין לאישור היפוך | ירידה משיא 52 שבועות: {dd}"
+            parts = [f"FTD בניסיון הנוכחי: {'כן, ' + _qqq_rev_d(live.get('ftd_date')) if live.get('ftd_in_attempt') else 'עדיין לא'}",
+                     f"MA50: {_qqq_rev_level(s.get('ma50'), source, ratio)}"]
+            exposure = s.get("exposure_pct")
+            if exposure is not None:
+                parts.append(f"המלצת חשיפה אחרונה: {exposure}% ({_qqq_rev_d(s.get('exposure_since'))})")
+            color, bg = _mail_tone("amber")
+        else:
+            pct = QQQ_REV_EXPOSURE[state]
+            head = (f"מצב מאקרו QQQ: {QQQ_REV_STATE_LABEL[state]} — חשיפה מומלצת {pct}% | "
+                    f"סטופ מבני: {_qqq_rev_level(live.get('pre_signal_low'), source, ratio)}")
+            parts = [f"שלב 1: {_qqq_rev_d(live.get('tier1_date'))}", f"ירידה משיא 52 שבועות: {dd}",
+                     "שלב 3 (100%) בירידה קטנה מ-5%"]
+            color, bg = _mail_tone("green")
+        if s.get("stale"):
+            parts.append(f"נתוני היום לא התקבלו — המצב מ-{_qqq_rev_d(s.get('last_bar_date'))}")
+        else:
+            parts.append(f"נר {_qqq_rev_d(s.get('last_bar_date'))}")
+        return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 18px;'
+                f'border-collapse:separate;border:1px solid {color};border-radius:10px;background-color:{bg};">'
+                '<tr><td style="padding:12px 16px;color:#edf2fa;font-size:13px;line-height:1.8;direction:rtl;text-align:right;">'
+                f'<b style="color:{color};">{_mail_text(head)}</b><br>'
+                f'<span style="color:#c5d0e0;font-size:12px;">{_mail_text(" · ".join(parts))}</span></td></tr></table>')
+    except Exception as exc:
+        log(f"QQQ reversal banner skipped: {type(exc).__name__}")
+        return ""
+
+
+def run_qqq_reversal_engine() -> dict:
+    """Daily run: replay closed bars, e-mail new transitions once, save the state atomically. Never raises."""
+    global _QQQ_REVERSAL_STATUS
+    if not QQQ_REVERSAL_ENABLED:
+        _QQQ_REVERSAL_STATUS = {}
+        log("QQQ reversal engine disabled (QQQ_REVERSAL_ENABLED=False)")
+        return {"status": "disabled"}
+    previous = _load_qqq_reversal_state()
+    try:
+        frame, source, ratio = _qqq_reversal_fetch()
+        if frame is None or len(frame) < QQQ_REV_MIN_BARS:
+            log(f"QQQ reversal: data unavailable ({source}, {0 if frame is None else len(frame)} bars) — state unchanged")
+            _QQQ_REVERSAL_STATUS = {**previous, "stale": True} if previous else {}
+            return {"status": "no_data", "state": previous.get("state")}
+        result = _qqq_reversal_replay(frame)
+        events, last = result["events"], result["last"]
+        last_date = last["date"]
+        previous_last = previous.get("last_bar_date")
+        first_run = not previous_last
+        if previous_last and last_date < previous_last:
+            log(f"QQQ reversal: newest bar {last_date} is older than the processed bar {previous_last} — no e-mails this run")
+        sent = [k for k in previous.get("sent_keys", []) if isinstance(k, str)]
+        queue = [p for p in previous.get("pending", []) if isinstance(p, dict) and isinstance(p.get("event"), dict)]
+        for e in events:
+            if e["type"] not in QQQ_REV_EMAIL_EVENTS:
+                continue
+            new = (e["date"] == last_date) if first_run else (e["date"] > previous_last)
+            if new:
+                queue.append({"key": f"{e['type']}:{e['date']}", "event": e, "attempts": 0})
+        pending, delivered, seen = [], [], set()
+        for item in queue:
+            key = item["key"]
+            if key in sent or key in seen:
+                continue
+            seen.add(key)
+            outcome = send_qqq_reversal_email(item["event"], source, ratio)
+            if outcome.get("success"):
+                sent.append(key)
+                delivered.append(key)
+                log(f"📨 QQQ reversal e-mail sent: {key}")
+            elif outcome.get("status") == "disabled":
+                log(f"QQQ reversal e-mail not sent (e-mail disabled): {key}")
+            else:
+                item["attempts"] = int(item.get("attempts", 0)) + 1
+                if item["attempts"] < QQQ_REV_MAX_SEND_ATTEMPTS:
+                    pending.append(item)
+                    log(f"QQQ reversal e-mail failed ({outcome.get('status')}), will retry next run: {key}")
+                else:
+                    log(f"QQQ reversal e-mail dropped after {item['attempts']} failed attempts: {key}")
+        exposure, exposure_event = _qqq_rev_exposure(events)
+        status = {
+            "version": CODE_VERSION, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "data_source": source, "qqq_per_ndx": ratio, "state": result["state"],
+            "last_bar_date": max(last_date, previous_last) if previous_last else last_date,
+            "close": last["close"], "high_52w": last["high_52w"], "drawdown": last["drawdown"], "ma50": last["ma50"],
+            "live": result["live"], "exposure_pct": exposure,
+            "exposure_since": exposure_event.get("date") if exposure_event else None,
+            "exposure_event": exposure_event.get("type") if exposure_event else None,
+            "initialized_at": previous.get("initialized_at") or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "events": [{k: e.get(k) for k in ("type", "date", "close", "drawdown", "pre_signal_low", "reason", "from_state")}
+                       for e in events[-200:]],
+            "sent_keys": sent[-300:], "pending": pending, "stale": False,
+        }
+        _atomic_write_json(QQQ_REVERSAL_STATE_FILE, status)
+        _QQQ_REVERSAL_STATUS = status
+        mode = "first run (history replayed silently)" if first_run else f"new bars after {previous_last}"
+        log(f"📊 QQQ reversal engine: state={status['state']} | bar={last_date} | drawdown={_mail_number(last['drawdown'], 1, suffix='%', scale=100)} "
+            f"| source={source} | {mode} | e-mails sent={len(delivered)} pending={len(pending)}")
+        return {"status": "ok", "state": status["state"], "delivered": delivered, "pending": [p["key"] for p in pending],
+                "first_run": first_run}
+    except Exception as exc:
+        log(f"QQQ reversal engine error: {type(exc).__name__}: {exc}")
+        _QQQ_REVERSAL_STATUS = {**previous, "stale": True} if previous else {}
+        return {"status": "error", "state": previous.get("state")}
+
+
+
 @_managed_scanner_run
 def main() -> None:
     global tickers
@@ -13550,6 +14063,10 @@ def main() -> None:
         f"AUTO_APPLY_LEARNING={AUTO_APPLY_LEARNING} | THRESHOLD_LEARNING={THRESHOLD_LEARNING_ENABLED} (scope={LEARN_VERSION_SCOPE})")
     log(f"v9.7.8 switches: ALPHA_BOOST={USE_ALPHA_BOOST} (rank-only; cmf_streak={AB_CMF_STREAK}, cmf_bonus={AB_CMF_BONUS_POINTS:g}, "
         f"compress_max={AB_COMPRESS_MAX_POINTS:g}, cap={AB_BONUS_CAP:g})")
+    log(f"v9.8.0 switches: QQQ_REVERSAL_ENABLED={QQQ_REVERSAL_ENABLED} (arm -{QQQ_REV_ARM_DRAWDOWN * 100:.0f}% of 52w closing high, "
+        f"FTD day>={QQQ_REV_FTD_MIN_DAY} gain>={QQQ_REV_FTD_MIN_GAIN * 100:.2f}% + close>MA{QQQ_REV_MA_WINDOW}, TIER_1 gate dd>="
+        f"{(QQQ_REV_TIER1_MIN_DRAWDOWN or 0) * 100:.0f}%, TIER_2 after {QQQ_REV_TIER2_SESSIONS} sessions, second-FTD TIER_2={QQQ_REV_TIER2_SECOND_FTD}, "
+        f"reset >-{QQQ_REV_RESET_DRAWDOWN * 100:.0f}%)")
     log(f"Market cap threshold: ${MIN_MARKET_CAP_USD/1e9:.1f}B | Pipeline: screener cache → precheck unknowns → fail-open only if unresolved")
     log(f"Entry Ready threshold: quality>={ENTRY_READY_MIN_SCORE:.1f} | candidate_score>={ENTRY_CANDIDATE_MIN_SCORE:.1f}")
     log("RESET VERIFIED FIX FILE")
@@ -13585,6 +14102,12 @@ def main() -> None:
 
     _set_last_session_date(market_session_date)  # v9.7.3 earnings rule
     log(f"📅 Earnings rule: recent-report mode={EARNINGS_RECENT_MODE}, newest candle={_LAST_SESSION_DATE}")
+
+    # ── v9.8.0 QQQ Market Bottom & Reversal Engine — macro allocation guide; never blocks stock alerts ──
+    try:
+        run_qqq_reversal_engine()
+    except Exception as e:
+        log(f"QQQ reversal engine error: {type(e).__name__}: {e}")
 
     # ── טען פרמטרים שנלמדו מריצות קודמות ──────────────────
     _apply_learned_params()
@@ -13911,4 +14434,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# END OF FILE - stock_scanner_unified.py v9.7.10 (2026-11-29)
+# END OF FILE - stock_scanner_unified.py v9.8.0 (2026-12-02)
