@@ -2,8 +2,8 @@ name: Stock Scanner Daily
 
 on:
   schedule:
-    # התזמון נשאר כפי שהיה. החסימה לפי היום והשעה נבדקת לפני checkout.
-    - cron: "7,22,37,52 5-9 * * *"
+    # ניסיון ראשון 03:07 שעון ישראל, וניסיון חוזר כל 15 דקות עד 09:52. החסימה לפי היום והשעה נבדקת לפני checkout.
+    - cron: "7,22,37,52 3-9 * * *"
       timezone: "Asia/Jerusalem"
 
   workflow_dispatch:
@@ -27,6 +27,7 @@ jobs:
       TO_EMAILS: ${{ secrets.TO_EMAILS }}
 
       STATE_DIR: "scanner_state"
+      TRIGGER_EVENT: ${{ github.event_name }}
 
       PREFILTER_BATCH_SIZE: "50"
       PREFILTER_DOWNLOAD_RETRIES: "3"
@@ -69,6 +70,13 @@ jobs:
             fi
             if [[ "$weekday" == 5 ]] && (( 10#$hour < 16 )); then
               CALENDAR_REASON="Friday before 16:00 in Israel — scanner blocked."
+              return 1
+            fi
+
+            # ריצה מתוזמנת סורקת רק בחלון 00:00-13:59 שעון ישראל: אחרי סגירת המסחר בארה"ב
+            # ולפני הפתיחה. ריצה מתוזמנת שהתעכבה אל הערב יוצאת בלי לסרוק. ריצה ידנית לא מוגבלת לחלון.
+            if [[ "${TRIGGER_EVENT:-schedule}" != "workflow_dispatch" ]] && (( 10#$hour > 13 )); then
+              CALENDAR_REASON="Scheduled run outside the 00:00-13:59 Israel window — scanner blocked."
               return 1
             fi
 
@@ -179,6 +187,8 @@ jobs:
           fi
 
           echo "execution_started=true" >> "$GITHUB_OUTPUT"
+          # תאריך הנעילה הוא תאריך ההתחלה בישראל, גם אם הסריקה מסתיימת אחרי חצות.
+          echo "run_date=$CALENDAR_DATE" >> "$GITHUB_OUTPUT"
           echo "Israel: $CALENDAR_DATE $CALENDAR_TIME"
           echo "Maximum scanner runtime for this attempt: $CALENDAR_RUN_SECONDS seconds"
           SCANNER_LOG="$RUNNER_TEMP/current_scanner_run.log"
@@ -223,9 +233,11 @@ jobs:
       - name: Mark successful full scan
         if: steps.scanner.outputs.full_scan_success == 'true'
         shell: bash
+        env:
+          RUN_DATE: ${{ steps.scanner.outputs.run_date }}
         run: |
           mkdir -p scanner_state
-          ISRAEL_DATE=$(TZ="Asia/Jerusalem" date +%F)
+          ISRAEL_DATE="${RUN_DATE:-$(TZ="Asia/Jerusalem" date +%F)}"
           echo "$ISRAEL_DATE" > scanner_state/last_successful_full_scan_date.txt
           echo "Successful Full Scan locked for: $ISRAEL_DATE"
 
