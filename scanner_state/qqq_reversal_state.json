@@ -1,0 +1,1827 @@
+{
+  "version": "2026-12-02-v9.8.0-swing",
+  "updated_at": "2026-12-06T08:46:17+00:00",
+  "data_source": "^NDX + ^IXIC volume",
+  "qqq_per_ndx": 0.024331677582560905,
+  "state": "ARMED",
+  "last_bar_date": "2026-12-04",
+  "close": 26895.390625,
+  "high_52w": 31224.470703125,
+  "drawdown": -0.13864382584047252,
+  "ma50": 28702.8932421875,
+  "live": {
+    "armed_date": "2026-11-02",
+    "correction_low_close": 25028.98046875,
+    "correction_low_date": "2026-11-20",
+    "rally_day1": "2026-11-25",
+    "rally_day": 7,
+    "ftd_in_attempt": false,
+    "ftd_date": null,
+    "pre_signal_low": null,
+    "pre_signal_low_date": null,
+    "tier1_date": null,
+    "tier1_close": null,
+    "tier2_date": null,
+    "tier2_reason": null
+  },
+  "exposure_pct": 100,
+  "exposure_since": "2025-05-13",
+  "exposure_event": "TIER_3_COMPLETE",
+  "initialized_at": "2026-12-06T08:46:17+00:00",
+  "events": [
+    {
+      "type": "ARMED",
+      "date": "1986-07-15",
+      "close": 146.2550048828125,
+      "drawdown": -0.11099288560058729,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1986-10-28",
+      "close": 142.4949951171875,
+      "drawdown": -0.13384800385469575,
+      "pre_signal_low": 134.94000244140625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1986-11-11",
+      "close": 145.35000610351562,
+      "drawdown": -0.11649389634522711,
+      "pre_signal_low": 134.94000244140625,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1987-01-09",
+      "close": 156.99000549316406,
+      "drawdown": -0.045740473053534014,
+      "pre_signal_low": 134.94000244140625,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1987-10-16",
+      "close": 183.28500366210938,
+      "drawdown": -0.14276691569634914,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1987-12-18",
+      "close": 154.7449951171875,
+      "drawdown": -0.2762499561098387,
+      "pre_signal_low": 128.4250030517578,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1988-01-05",
+      "close": 164.27999877929688,
+      "drawdown": -0.2316542694207897,
+      "pre_signal_low": 128.4250030517578,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1989-01-26",
+      "close": 183.9949951171875,
+      "drawdown": -0.041218330488651755,
+      "pre_signal_low": 128.4250030517578,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1989-12-18",
+      "close": 210.85000610351562,
+      "drawdown": -0.10952973016653889,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1989-12-29",
+      "close": 223.8350067138672,
+      "drawdown": -0.05469095064281071,
+      "pre_signal_low": 210.85000610351562,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1990-01-02",
+      "close": 227.72500610351562,
+      "drawdown": -0.0382625479590013,
+      "pre_signal_low": 210.85000610351562,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1990-01-12",
+      "close": 208.7949981689453,
+      "drawdown": -0.11820852275385485,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1990-03-16",
+      "close": 217.9600067138672,
+      "drawdown": -0.07950248815210159,
+      "pre_signal_low": 197.65499877929688,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1990-05-11",
+      "close": 220.88999938964844,
+      "drawdown": -0.06712842463259627,
+      "pre_signal_low": 197.65499877929688,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1990-05-16",
+      "close": 225.125,
+      "drawdown": -0.04924299884610983,
+      "pre_signal_low": 197.65499877929688,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1990-08-02",
+      "close": 218.97000122070312,
+      "drawdown": -0.11052884988470058,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1990-11-09",
+      "close": 182.24000549316406,
+      "drawdown": -0.25972860949275467,
+      "pre_signal_low": 165.19500732421875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1990-11-26",
+      "close": 185.1199951171875,
+      "drawdown": -0.2480298942855591,
+      "pre_signal_low": 165.19500732421875,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1991-02-01",
+      "close": 234.4499969482422,
+      "drawdown": -0.047648046455941895,
+      "pre_signal_low": 165.19500732421875,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1991-06-24",
+      "close": 250.88499450683594,
+      "drawdown": -0.11468501910410989,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1991-07-12",
+      "close": 267.44000244140625,
+      "drawdown": -0.05626623418580312,
+      "pre_signal_low": 250.88499450683594,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1991-07-30",
+      "close": 269.31500244140625,
+      "drawdown": -0.049649793882377224,
+      "pre_signal_low": 250.88499450683594,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1992-04-02",
+      "close": 317.6650085449219,
+      "drawdown": -0.10761990842540614,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1992-05-29",
+      "close": 315.2950134277344,
+      "drawdown": -0.11427766550540275,
+      "pre_signal_low": 294.625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "1992-06-17",
+      "close": 293.3999938964844,
+      "drawdown": -0.17578484762729318,
+      "pre_signal_low": 294.625,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "TIER_1",
+      "date": "1992-07-14",
+      "close": 309.2449951171875,
+      "drawdown": -0.13127329218371941,
+      "pre_signal_low": 290.0299987792969,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1992-07-29",
+      "close": 310.1050109863281,
+      "drawdown": -0.12885734765279766,
+      "pre_signal_low": 290.0299987792969,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1992-11-09",
+      "close": 340.5849914550781,
+      "drawdown": -0.04323341353904542,
+      "pre_signal_low": 290.0299987792969,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1993-02-22",
+      "close": 340.3500061035156,
+      "drawdown": -0.10748935497984158,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1993-03-12",
+      "close": 362.6499938964844,
+      "drawdown": -0.0490113877927606,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1993-04-02",
+      "close": 341.17999267578125,
+      "drawdown": -0.10531285479565888,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1993-05-04",
+      "close": 353.2799987792969,
+      "drawdown": -0.0735826239787627,
+      "pre_signal_low": 327.2799987792969,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1993-05-18",
+      "close": 356.0,
+      "drawdown": -0.06644987827460358,
+      "pre_signal_low": 327.2799987792969,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1993-05-19",
+      "close": 364.67498779296875,
+      "drawdown": -0.04370118189793981,
+      "pre_signal_low": 327.2799987792969,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1994-04-04",
+      "close": 375.4200134277344,
+      "drawdown": -0.10283187363848723,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1994-05-31",
+      "close": 378.8500061035156,
+      "drawdown": -0.09463497418641065,
+      "pre_signal_low": 355.3800048828125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "1994-06-23",
+      "close": 353.489990234375,
+      "drawdown": -0.1552396226016043,
+      "pre_signal_low": 355.3800048828125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "TIER_1",
+      "date": "1994-07-13",
+      "close": 369.1400146484375,
+      "drawdown": -0.11783963704175315,
+      "pre_signal_low": 351.760009765625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "1994-07-29",
+      "close": 370.1600036621094,
+      "drawdown": -0.1154020961553468,
+      "pre_signal_low": 351.760009765625,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1994-08-26",
+      "close": 399.260009765625,
+      "drawdown": -0.04585972489328516,
+      "pre_signal_low": 351.760009765625,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "1995-10-09",
+      "close": 546.9299926757812,
+      "drawdown": -0.10302584227014144,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1995-10-17",
+      "close": 589.4299926757812,
+      "drawdown": -0.03332514526317143,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1995-12-18",
+      "close": 548.0399780273438,
+      "drawdown": -0.11849582818620319,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1996-01-24",
+      "close": 582.1400146484375,
+      "drawdown": -0.06364704753940587,
+      "pre_signal_low": 534.4199829101562,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1996-01-31",
+      "close": 591.8200073242188,
+      "drawdown": -0.04807709959958162,
+      "pre_signal_low": 534.4199829101562,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1996-07-15",
+      "close": 606.8900146484375,
+      "drawdown": -0.13220842806212174,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1996-08-02",
+      "close": 667.8400268554688,
+      "drawdown": -0.04505605180591976,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1997-03-17",
+      "close": 832.239990234375,
+      "drawdown": -0.10078661436639558,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1997-04-29",
+      "close": 856.260009765625,
+      "drawdown": -0.074833616025619,
+      "pre_signal_low": 783.9199829101562,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1997-05-01",
+      "close": 882.1199951171875,
+      "drawdown": -0.04689258308647215,
+      "pre_signal_low": 783.9199829101562,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1997-10-27",
+      "close": 978.1300048828125,
+      "drawdown": -0.1481261806123152,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1997-12-01",
+      "close": 1079.22998046875,
+      "drawdown": -0.0600761035137064,
+      "pre_signal_low": 978.1300048828125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "1997-12-18",
+      "close": 966.77001953125,
+      "drawdown": -0.1580198287585891,
+      "pre_signal_low": 978.1300048828125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "TIER_1",
+      "date": "1998-01-20",
+      "close": 1026.8800048828125,
+      "drawdown": -0.10566878896924303,
+      "pre_signal_low": 938.989990234375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1998-02-02",
+      "close": 1100.989990234375,
+      "drawdown": -0.0411248572208609,
+      "pre_signal_low": 938.989990234375,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1998-08-04",
+      "close": 1317.239990234375,
+      "drawdown": -0.10140598744013751,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1998-08-18",
+      "close": 1401.239990234375,
+      "drawdown": -0.04410291615880024,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1998-08-27",
+      "close": 1311.530029296875,
+      "drawdown": -0.1053012052807949,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1998-09-23",
+      "close": 1394.6500244140625,
+      "drawdown": -0.048598455220025816,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1998-10-01",
+      "close": 1273.739990234375,
+      "drawdown": -0.13108079221083013,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1998-10-19",
+      "close": 1310.1700439453125,
+      "drawdown": -0.10622895929915388,
+      "pre_signal_low": 1128.8800048828125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1998-10-29",
+      "close": 1396.300048828125,
+      "drawdown": -0.0474728425222285,
+      "pre_signal_low": 1128.8800048828125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-02-17",
+      "close": 1891.3699951171875,
+      "drawdown": -0.11242037242350711,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1999-02-23",
+      "close": 2028.22998046875,
+      "drawdown": -0.04819489822117484,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-03-02",
+      "close": 1888.6600341796875,
+      "drawdown": -0.11369209933355784,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1999-03-08",
+      "close": 2034.050048828125,
+      "drawdown": -0.04546366418435499,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-04-19",
+      "close": 1967.5799560546875,
+      "drawdown": -0.11865333828656577,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1999-04-22",
+      "close": 2183.489990234375,
+      "drawdown": -0.021939816038521465,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-05-25",
+      "close": 1999.0400390625,
+      "drawdown": -0.11572721383056817,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1999-06-07",
+      "close": 2152.68994140625,
+      "drawdown": -0.04776037745650141,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-06-14",
+      "close": 2028.9200439453125,
+      "drawdown": -0.1025098321612784,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "1999-06-16",
+      "close": 2167.489990234375,
+      "drawdown": -0.04121359492240695,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "1999-08-04",
+      "close": 2204.330078125,
+      "drawdown": -0.1037414023980473,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "1999-08-13",
+      "close": 2307.06005859375,
+      "drawdown": -0.06197241818815313,
+      "pre_signal_low": 2163.77001953125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "1999-08-17",
+      "close": 2337.3701171875,
+      "drawdown": -0.04964865103637772,
+      "pre_signal_low": 2163.77001953125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2000-01-06",
+      "close": 3340.81005859375,
+      "drawdown": -0.11864768554458616,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2000-01-10",
+      "close": 3717.409912109375,
+      "drawdown": -0.01929538873688308,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2000-01-28",
+      "close": 3446.1298828125,
+      "drawdown": -0.10489202023458544,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2000-02-01",
+      "close": 3701.780029296875,
+      "drawdown": -0.038488694205677354,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2000-04-03",
+      "close": 4077.02001953125,
+      "drawdown": -0.13342103872982713,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2000-06-02",
+      "close": 3755.669921875,
+      "drawdown": -0.2017246606146761,
+      "pre_signal_low": 3023.419921875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2000-06-16",
+      "close": 3787.360107421875,
+      "drawdown": -0.1949888467255827,
+      "pre_signal_low": 3023.419921875,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2000-10-12",
+      "close": 3004.449951171875,
+      "drawdown": -0.36139800506201836,
+      "pre_signal_low": 3023.419921875,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2001-01-18",
+      "close": 2670.469970703125,
+      "drawdown": -0.43238613442443385,
+      "pre_signal_low": 2128.780029296875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2001-02-20",
+      "close": 2095.110107421875,
+      "drawdown": -0.5546800526024809,
+      "pre_signal_low": 2128.780029296875,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2001-04-19",
+      "close": 1953.280029296875,
+      "drawdown": -0.5235088619126314,
+      "pre_signal_low": 1370.75,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2001-05-21",
+      "close": 2052.570068359375,
+      "drawdown": -0.4992876427305254,
+      "pre_signal_low": 1370.75,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2001-09-06",
+      "close": 1361.68994140625,
+      "drawdown": -0.6555613694664775,
+      "pre_signal_low": 1370.75,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2001-10-23",
+      "close": 1384.06005859375,
+      "drawdown": -0.5995903455752908,
+      "pre_signal_low": 1126.949951171875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2001-11-06",
+      "close": 1523.0899658203125,
+      "drawdown": -0.5415017245747138,
+      "pre_signal_low": 1126.949951171875,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2002-06-11",
+      "close": 1100.969970703125,
+      "drawdown": -0.4392276625467344,
+      "pre_signal_low": 1126.949951171875,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2002-08-19",
+      "close": 1026.06005859375,
+      "drawdown": -0.40376891399622417,
+      "pre_signal_low": 857.0800170898438,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2002-09-23",
+      "close": 843.0800170898438,
+      "drawdown": -0.5100964022842032,
+      "pre_signal_low": 857.0800170898438,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2002-10-15",
+      "close": 950.4199829101562,
+      "drawdown": -0.4477224468255272,
+      "pre_signal_low": 804.6400146484375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2002-10-29",
+      "close": 960.8200073242188,
+      "drawdown": -0.4416791184658201,
+      "pre_signal_low": 804.6400146484375,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2003-05-28",
+      "close": 1173.31005859375,
+      "drawdown": -0.04445798903405196,
+      "pre_signal_low": 804.6400146484375,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2004-03-22",
+      "close": 1381.3900146484375,
+      "drawdown": -0.1108801254723697,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2004-04-02",
+      "close": 1490.300048828125,
+      "drawdown": -0.04078111295758202,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2004-05-10",
+      "close": 1397.0999755859375,
+      "drawdown": -0.1007685434068668,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2004-05-25",
+      "close": 1447.719970703125,
+      "drawdown": -0.06818741625963076,
+      "pre_signal_low": 1379.9000244140625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2004-06-07",
+      "close": 1491.449951171875,
+      "drawdown": -0.04004098814362478,
+      "pre_signal_low": 1379.9000244140625,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2004-07-16",
+      "close": 1392.1700439453125,
+      "drawdown": -0.10394165176530379,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2004-09-02",
+      "close": 1398.3399658203125,
+      "drawdown": -0.09997043429219832,
+      "pre_signal_low": 1304.4300537109375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2004-09-17",
+      "close": 1426.300048828125,
+      "drawdown": -0.08197416587265627,
+      "pre_signal_low": 1304.4300537109375,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2004-10-27",
+      "close": 1480.030029296875,
+      "drawdown": -0.0473913232386699,
+      "pre_signal_low": 1304.4300537109375,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2005-03-29",
+      "close": 1464.3399658203125,
+      "drawdown": -0.10022980536075499,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2005-05-13",
+      "close": 1470.6300048828125,
+      "drawdown": -0.09636486292685531,
+      "pre_signal_low": 1406.8499755859375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2005-05-26",
+      "close": 1548.800048828125,
+      "drawdown": -0.048332932297801556,
+      "pre_signal_low": 1406.8499755859375,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2006-05-23",
+      "close": 1569.010009765625,
+      "drawdown": -0.10762465961403,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2006-08-15",
+      "close": 1534.4300537109375,
+      "drawdown": -0.12729202939673978,
+      "pre_signal_low": 1451.8800048828125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2006-08-29",
+      "close": 1573.6500244140625,
+      "drawdown": -0.10498564862906257,
+      "pre_signal_low": 1451.8800048828125,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2006-10-04",
+      "close": 1681.1400146484375,
+      "drawdown": -0.04385065520871245,
+      "pre_signal_low": 1451.8800048828125,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2007-08-16",
+      "close": 1846.0899658203125,
+      "drawdown": -0.10077985055857097,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2007-08-24",
+      "close": 1961.3800048828125,
+      "drawdown": -0.04462271408400975,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2007-11-12",
+      "close": 1982.1600341796875,
+      "drawdown": -0.11470399401931897,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2007-12-06",
+      "close": 2127.64990234375,
+      "drawdown": -0.04972357015076667,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2008-01-04",
+      "close": 1963.52001953125,
+      "drawdown": -0.12302922015400519,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2008-04-01",
+      "close": 1855.47998046875,
+      "drawdown": -0.17128335373490522,
+      "pre_signal_low": 1673.030029296875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2008-04-18",
+      "close": 1900.280029296875,
+      "drawdown": -0.1512742204604104,
+      "pre_signal_low": 1673.030029296875,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2008-09-17",
+      "close": 1632.449951171875,
+      "drawdown": -0.27089569115749423,
+      "pre_signal_low": 1673.030029296875,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2008-12-16",
+      "close": 1243.489990234375,
+      "drawdown": -0.41809782945229845,
+      "pre_signal_low": 1036.510009765625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2009-01-02",
+      "close": 1263.699951171875,
+      "drawdown": -0.3850937978417225,
+      "pre_signal_low": 1036.510009765625,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2009-09-10",
+      "close": 1686.1600341796875,
+      "drawdown": -0.04932765147018103,
+      "pre_signal_low": 1036.510009765625,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2010-05-07",
+      "close": 1849.43994140625,
+      "drawdown": -0.10017375744657797,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2010-05-12",
+      "close": 1975.5799560546875,
+      "drawdown": -0.03880161289862771,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2010-05-20",
+      "close": 1800.1199951171875,
+      "drawdown": -0.12416987700614546,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2010-07-14",
+      "close": 1853.4100341796875,
+      "drawdown": -0.09824214908075324,
+      "pre_signal_low": 1728.3399658203125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2010-07-28",
+      "close": 1872.6199951171875,
+      "drawdown": -0.08889573745473134,
+      "pre_signal_low": 1728.3399658203125,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2010-09-17",
+      "close": 1955.8299560546875,
+      "drawdown": -0.048410775052288746,
+      "pre_signal_low": 1728.3399658203125,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2011-08-08",
+      "close": 2060.2900390625,
+      "drawdown": -0.15196952497941962,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2011-09-15",
+      "close": 2286.56005859375,
+      "drawdown": -0.058835127148075705,
+      "pre_signal_low": 2038.219970703125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2011-09-19",
+      "close": 2308.760009765625,
+      "drawdown": -0.049697464595338525,
+      "pre_signal_low": 2038.219970703125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2011-09-22",
+      "close": 2184.590087890625,
+      "drawdown": -0.10080671418373122,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2011-10-13",
+      "close": 2326.8798828125,
+      "drawdown": -0.042239192091994227,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2011-11-23",
+      "close": 2166.5400390625,
+      "drawdown": -0.1082362465270632,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2011-12-01",
+      "close": 2309.199951171875,
+      "drawdown": -0.04951638148924675,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2012-05-18",
+      "close": 2478.530029296875,
+      "drawdown": -0.10985767275079039,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2012-06-29",
+      "close": 2615.719970703125,
+      "drawdown": -0.06058710823268143,
+      "pre_signal_low": 2458.830078125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2012-07-03",
+      "close": 2645.840087890625,
+      "drawdown": -0.04976973225039161,
+      "pre_signal_low": 2458.830078125,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2012-11-08",
+      "close": 2572.570068359375,
+      "drawdown": -0.10176567911512224,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2012-12-11",
+      "close": 2682.070068359375,
+      "drawdown": -0.06353283976640833,
+      "pre_signal_low": 2524.360107421875,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2013-01-02",
+      "close": 2746.469970703125,
+      "drawdown": -0.041047076109956615,
+      "pre_signal_low": 2524.360107421875,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2015-08-21",
+      "close": 4197.27001953125,
+      "drawdown": -0.10308613796870514,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2015-10-08",
+      "close": 4350.14990234375,
+      "drawdown": -0.0704172637999746,
+      "pre_signal_low": 4016.320068359375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2015-10-19",
+      "close": 4462.06982421875,
+      "drawdown": -0.046501116184968994,
+      "pre_signal_low": 4016.320068359375,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2016-01-13",
+      "close": 4183.1201171875,
+      "drawdown": -0.11356728783994896,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2016-03-01",
+      "close": 4333.60986328125,
+      "drawdown": -0.08167744723172599,
+      "pre_signal_low": 3947.800048828125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2016-03-15",
+      "close": 4367.080078125,
+      "drawdown": -0.07458487219458532,
+      "pre_signal_low": 3947.800048828125,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2016-03-30",
+      "close": 4490.8798828125,
+      "drawdown": -0.04835081877041336,
+      "pre_signal_low": 3947.800048828125,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2016-06-27",
+      "close": 4201.0498046875,
+      "drawdown": -0.10976786036152086,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2016-07-08",
+      "close": 4528.35986328125,
+      "drawdown": -0.04040854606298816,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2018-02-08",
+      "close": 6306.10009765625,
+      "drawdown": -0.10207506158467305,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2018-02-14",
+      "close": 6675.02978515625,
+      "drawdown": -0.04954320167157955,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2018-04-02",
+      "close": 6390.83984375,
+      "drawdown": -0.10380981686919966,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2018-04-17",
+      "close": 6816.3701171875,
+      "drawdown": -0.04413752605868837,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2018-10-24",
+      "close": 6789.14990234375,
+      "drawdown": -0.11370884932855574,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2019-01-15",
+      "close": 6669.64013671875,
+      "drawdown": -0.1293102794362766,
+      "pre_signal_low": 5899.35009765625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2019-01-30",
+      "close": 6807.91015625,
+      "drawdown": -0.11125978762559963,
+      "pre_signal_low": 5899.35009765625,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2019-03-15",
+      "close": 7306.990234375,
+      "drawdown": -0.04610726292351586,
+      "pre_signal_low": 5899.35009765625,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2019-06-03",
+      "close": 6978.02001953125,
+      "drawdown": -0.11059645987022071,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2019-06-10",
+      "close": 7501.93017578125,
+      "drawdown": -0.04381998941377785,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2020-02-27",
+      "close": 8436.669921875,
+      "drawdown": -0.13191646285462788,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2020-04-14",
+      "close": 8692.16015625,
+      "drawdown": -0.10562802577979458,
+      "pre_signal_low": 6994.2900390625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2020-04-29",
+      "close": 8982.759765625,
+      "drawdown": -0.07572704125209251,
+      "pre_signal_low": 6994.2900390625,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2020-05-11",
+      "close": 9298.919921875,
+      "drawdown": -0.04319602732320604,
+      "pre_signal_low": 6994.2900390625,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2020-09-08",
+      "close": 11068.259765625,
+      "drawdown": -0.10887451505205004,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2020-10-12",
+      "close": 12088.1103515625,
+      "drawdown": -0.026764511563467597,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2020-10-28",
+      "close": 11142.759765625,
+      "drawdown": -0.10287638616508554,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2020-11-05",
+      "close": 12078.0703125,
+      "drawdown": -0.027572853151749843,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2021-03-08",
+      "close": 12299.080078125,
+      "drawdown": -0.10925933325954262,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2021-03-16",
+      "close": 13152.2802734375,
+      "drawdown": -0.04746771095866531,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2022-01-20",
+      "close": 14846.4599609375,
+      "drawdown": -0.10419625127422505,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2022-03-22",
+      "close": 14654.330078125,
+      "drawdown": -0.11578895887715002,
+      "pre_signal_low": 13046.6396484375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2022-04-05",
+      "close": 14820.6396484375,
+      "drawdown": -0.10575419389432628,
+      "pre_signal_low": 13046.6396484375,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2022-04-26",
+      "close": 13009.7099609375,
+      "drawdown": -0.21502183123073937,
+      "pre_signal_low": 13046.6396484375,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2022-07-19",
+      "close": 12249.419921875,
+      "drawdown": -0.26089611162505666,
+      "pre_signal_low": 11127.5703125,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2022-08-02",
+      "close": 12901.599609375,
+      "drawdown": -0.2215449794061669,
+      "pre_signal_low": 11127.5703125,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2022-09-30",
+      "close": 10971.2197265625,
+      "drawdown": -0.33801998691893864,
+      "pre_signal_low": 11127.5703125,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2022-11-10",
+      "close": 11605.9599609375,
+      "drawdown": -0.2997211141293139,
+      "pre_signal_low": 10690.599609375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2022-11-25",
+      "close": 11756.0302734375,
+      "drawdown": -0.2904161597442282,
+      "pre_signal_low": 10690.599609375,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "FAILED",
+      "date": "2022-12-28",
+      "close": 10679.33984375,
+      "drawdown": -0.3528366867852477,
+      "pre_signal_low": 10690.599609375,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "TIER_1",
+      "date": "2023-01-11",
+      "close": 11402.51953125,
+      "drawdown": -0.2830903413815169,
+      "pre_signal_low": 10679.33984375,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_2",
+      "date": "2023-01-26",
+      "close": 12051.48046875,
+      "drawdown": -0.20918517219794808,
+      "pre_signal_low": 10679.33984375,
+      "reason": "ten_sessions",
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2023-04-27",
+      "close": 13160.0302734375,
+      "drawdown": -0.037107100781468394,
+      "pre_signal_low": 10679.33984375,
+      "reason": null,
+      "from_state": "TIER_2"
+    },
+    {
+      "type": "ARMED",
+      "date": "2023-10-26",
+      "close": 14109.5703125,
+      "drawdown": -0.10932018669988341,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2023-11-03",
+      "close": 15099.490234375,
+      "drawdown": -0.04683056641594241,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2024-08-02",
+      "close": 18440.849609375,
+      "drawdown": -0.10807690872532483,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2024-08-15",
+      "close": 19490.150390625,
+      "drawdown": -0.057325689756886455,
+      "pre_signal_low": 17867.369140625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2024-08-19",
+      "close": 19766.490234375,
+      "drawdown": -0.04396004267983655,
+      "pre_signal_low": 17867.369140625,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2024-09-06",
+      "close": 18421.310546875,
+      "drawdown": -0.10902194875302229,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2024-09-19",
+      "close": 19839.830078125,
+      "drawdown": -0.040412836258400975,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2025-03-10",
+      "close": 19430.94921875,
+      "drawdown": -0.1237689369835423,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_1",
+      "date": "2025-05-01",
+      "close": 19786.7109375,
+      "drawdown": -0.10772600127867882,
+      "pre_signal_low": 17090.400390625,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "TIER_3_COMPLETE",
+      "date": "2025-05-13",
+      "close": 21197.69921875,
+      "drawdown": -0.04409803603288276,
+      "pre_signal_low": 17090.400390625,
+      "reason": null,
+      "from_state": "TIER_1"
+    },
+    {
+      "type": "ARMED",
+      "date": "2026-03-27",
+      "close": 23132.76953125,
+      "drawdown": -0.11436053893100784,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2026-04-08",
+      "close": 24903.169921875,
+      "drawdown": -0.04658065439485937,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2026-07-29",
+      "close": 27192.310546875,
+      "drawdown": -0.11311876175570656,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "DORMANT_RECOVERED",
+      "date": "2026-08-04",
+      "close": 29733.16015625,
+      "drawdown": -0.030248575205340078,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    },
+    {
+      "type": "ARMED",
+      "date": "2026-11-02",
+      "close": 27989.8203125,
+      "drawdown": -0.10359344186741559,
+      "pre_signal_low": null,
+      "reason": null,
+      "from_state": null
+    }
+  ],
+  "sent_keys": [],
+  "pending": [],
+  "stale": false
+}
