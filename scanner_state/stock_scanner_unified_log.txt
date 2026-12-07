@@ -3299,3 +3299,17 @@
 [2026-12-06 10:54:36] 🧪 V9.3 ENTRY FUNNEL — by pattern: Darvas Box Breakout: ready=0, watch=464 | VCP Breakout: ready=0, watch=448 | Flat Base / Rectangle Breakout: ready=0, watch=351 | EMA21/MA50 Pullback Bounce: ready=0, watch=251 | Breakout Retest Entry: ready=0, watch=44 | Falling Wedge: ready=0, watch=8 | Bullish Triangle: ready=0, watch=5 | Cup & Handle: ready=0, watch=2
 [2026-12-06 10:54:36] 💾 Market scan date saved: 2026-12-04
 [2026-12-06 10:54:36] 💾 Market candle fingerprint saved: 3 source(s) → scanner_state/last_market_scan_state.json
+[2026-12-07 09:43:38] ============================================================
+[2026-12-07 09:43:38] Stock Scanner Unified — START
+[2026-12-07 09:43:38] Code version: 2026-12-02-v9.8.0-swing
+[2026-12-07 09:43:38] v9.7.6 switches: RS_MODE=swing | EARNINGS_EXIT=True (lead=1, probable=True) | MEDIAN_LIQUIDITY=False | SMART_MONEY=False (rank) | WEEKLY_ALIGN=off | SWING_EXIT_ENGINE=True
+[2026-12-07 09:43:38] v9.7.7 switches: SMART_MONEY_ACCEL=False (footprint window=10, min_prints=2, bonus=4) | AUTO_APPLY_LEARNING=False | THRESHOLD_LEARNING=True (scope=current)
+[2026-12-07 09:43:38] v9.7.8 switches: ALPHA_BOOST=False (rank-only; cmf_streak=5, cmf_bonus=6, compress_max=4, cap=10)
+[2026-12-07 09:43:38] v9.8.0 switches: QQQ_REVERSAL_ENABLED=True (arm -10% of 52w closing high, FTD day>=4 gain>=1.25% + close>MA50, TIER_1 gate dd>=5%, TIER_2 after 10 sessions, second-FTD TIER_2=False, reset >-5%)
+[2026-12-07 09:43:38] Market cap threshold: $1.0B | Pipeline: screener cache → precheck unknowns → fail-open only if unresolved
+[2026-12-07 09:43:38] Entry Ready threshold: quality>=60.0 | candidate_score>=35.0
+[2026-12-07 09:43:38] RESET VERIFIED FIX FILE
+[2026-12-07 09:43:38] ============================================================
+[2026-12-07 09:43:47] 🛡️ Market Day Guard candles: Yahoo:SPY=2026-12-04 close=728.080017 vol=53833000, Yahoo:QQQ=2026-12-04 close=654.409973 vol=53018200, TwelveData:SPY=2026-12-04 close=728.080017 vol=53833000
+[2026-12-07 09:43:47] 🗓️ Market Day Guard: אין תאריך חדש ואין שינוי ב-OHLCV מאז הסריקה האחרונה (2026-12-04); אומת מול 2 מקור/ות זהים
+[2026-12-07 09:43:47] ⏸️ No new market session — exiting before scan to prevent duplicate alerts.
