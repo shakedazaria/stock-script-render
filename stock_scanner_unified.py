@@ -51,13 +51,16 @@ stock_scanner_unified.py
   (אחרת חזרה ל-DORMANT בלי מייל); שלב 2 (70%) אחרי 10 ימי מסחר עם סגירה מעל סגירת שלב 1 ומעל MA50;
   שלב 3 (100%) בירידה קטנה מ-5%; כישלון (0%) בסגירה מתחת לשפל שלפני שלב 1. מייל אחד לכל מעבר,
   באנר מצב במיילים היומיים, מצב ב-scanner_state/qqq_reversal_state.json. לא משנה סטאפי מניות (QQQ_REVERSAL_ENABLED).
+  V9.8.1: Shadow Stop — תצפית בלבד. לכל מועמד ENTRY_READY נרשם Stop חלופי (Stop מבני בטווח 2-4 ATR14) ב-meta.shadow_stop,
+  בפוזיציה (shadow_stop) ובקובץ scanner_state/shadow_stop_log.csv. ה-Stop החי (stop_loss/stop_initial), ההתראות, הדירוג, גודל הפוזיציה
+  והיציאות לא משתנים. כיבוי: SHADOW_STOP_ENABLED=false.
 """
 
 # ============================================================
 # RESET VERIFIED FIX FILE — 2026-09-30 V9.3
 # This marker proves this is the rebuilt fixed file, not an old download copy.
 # ============================================================
-CODE_VERSION = "2026-12-02-v9.8.0-swing"
+CODE_VERSION = "2026-12-10-v9.8.1-swing"
 RESET_VERIFIED_FIX_FILE = True
 
 
@@ -7031,6 +7034,125 @@ def _make_v9_pattern_config() -> V9PatternConfig:
     )
 
 
+# ============================================================
+#  v9.8.1 — SHADOW STOP (observation only)
+#  Records, for every detector ENTRY_READY candidate, the stop a volatility-aware rule WOULD have used, next to the
+#  structural stop that is actually used. Nothing here changes alerts, rankings, sizing, positions or exits: the live
+#  stop (alert["stop_loss"], position["stop_initial"]) is untouched. Purpose: collect real data to validate (or reject)
+#  the rule before any change. Research: a structural stop clamped to [2, 4] ATR14 looked promising only on high-ATR
+#  names (n=119) and was NOT validated overall (see stop-study report), hence shadow mode.
+# ============================================================
+SHADOW_STOP_ENABLED = os.getenv("SHADOW_STOP_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+SHADOW_STOP_MIN_ATR = float(os.getenv("SHADOW_STOP_MIN_ATR", "2.0"))   # never tighter than this many ATR14 below entry
+SHADOW_STOP_MAX_ATR = float(os.getenv("SHADOW_STOP_MAX_ATR", "4.0"))   # never wider than this many ATR14 below entry
+SHADOW_STOP_LOG_FILE = os.getenv("SHADOW_STOP_LOG_FILE", "shadow_stop_log.csv")
+SHADOW_STOP_METHOD = "struct_clamp_atr"
+_SHADOW_LOG_FIELDS = ["date", "ticker", "pattern", "planned_entry", "structural_stop", "shadow_stop", "atr14", "atr_pct",
+                      "structural_atr_mult", "shadow_atr_mult", "differs", "score"]
+_SHADOW_KEYS_SEEN: dict = {}
+
+
+def _shadow_atr14(df) -> Optional[float]:
+    """ATR14 at the last bar. Uses the scanner's own 'atr14' column when present, otherwise the same formula
+    (rolling mean of true range, 14 bars, min 7). Returns None when it cannot be computed."""
+    try:
+        if df is None or len(df) < 8:
+            return None
+        cols = {str(c).lower(): c for c in df.columns}
+        if "atr14" in cols:
+            v = pd.to_numeric(df[cols["atr14"]], errors="coerce").dropna()
+            if len(v) and np.isfinite(v.iloc[-1]) and v.iloc[-1] > 0:
+                return float(v.iloc[-1])
+        if not all(k in cols for k in ("high", "low", "close")):
+            return None
+        h, l, c = (pd.to_numeric(df[cols[k]], errors="coerce") for k in ("high", "low", "close"))
+        tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+        v = tr.rolling(14, min_periods=7).mean().dropna()
+        return float(v.iloc[-1]) if len(v) and np.isfinite(v.iloc[-1]) and v.iloc[-1] > 0 else None
+    except Exception:
+        return None
+
+
+def compute_shadow_stop(planned_entry, structural_stop, atr14) -> Optional[dict]:
+    """Pure function. shadow = structural stop clamped to [MIN_ATR, MAX_ATR] x ATR14 below the planned entry.
+    Returns None for unusable inputs (never raises)."""
+    try:
+        entry, stop, atr = float(planned_entry), float(structural_stop), float(atr14)
+    except (TypeError, ValueError):
+        return None
+    if not (np.isfinite(entry) and np.isfinite(stop) and np.isfinite(atr)) or entry <= 0 or stop <= 0 or atr <= 0 or stop >= entry:
+        return None
+    lo, hi = min(SHADOW_STOP_MIN_ATR, SHADOW_STOP_MAX_ATR), max(SHADOW_STOP_MIN_ATR, SHADOW_STOP_MAX_ATR)
+    shadow = min(max(stop, entry - hi * atr), entry - lo * atr)
+    if not (0 < shadow < entry):
+        return None
+    return {
+        "method": SHADOW_STOP_METHOD, "min_atr": lo, "max_atr": hi,
+        "planned_entry": round(entry, 4), "structural_stop": round(stop, 4), "shadow_stop": round(shadow, 4),
+        "atr14": round(atr, 4), "atr_pct": round(atr / entry * 100, 3),
+        "structural_atr_mult": round((entry - stop) / atr, 3), "shadow_atr_mult": round((entry - shadow) / atr, 3),
+        "structural_risk_pct": round((entry - stop) / entry * 100, 3), "shadow_risk_pct": round((entry - shadow) / entry * 100, 3),
+        "differs": bool(abs(shadow - stop) > 1e-6),
+    }
+
+
+def _shadow_log_row(alert: dict, info: dict) -> None:
+    """Append one CSV row per (date, ticker, pattern). Failure never propagates."""
+    try:
+        path = _state_path(SHADOW_STOP_LOG_FILE)
+        today = datetime.now().strftime("%Y-%m-%d")
+        seen = _SHADOW_KEYS_SEEN.get(path)
+        if seen is None:
+            seen = set()
+            if os.path.exists(path):
+                try:
+                    old = pd.read_csv(path, dtype=str, keep_default_na=False, usecols=["date", "ticker", "pattern"])
+                    seen = {(r.date, r.ticker, r.pattern) for r in old.itertuples()}
+                except Exception:
+                    seen = set()
+            _SHADOW_KEYS_SEEN[path] = seen
+        key = (today, str(alert.get("ticker", "")), str(alert.get("pattern_type", "")))
+        if key in seen:
+            return
+        new_file = not os.path.exists(path) or os.path.getsize(path) == 0
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        import csv as _csv
+        with open(path, "a", encoding="utf-8", newline="") as fh:
+            w = _csv.writer(fh)
+            if new_file:
+                w.writerow(_SHADOW_LOG_FIELDS)
+            w.writerow([today, key[1], key[2], info["planned_entry"], info["structural_stop"], info["shadow_stop"], info["atr14"],
+                        info["atr_pct"], info["structural_atr_mult"], info["shadow_atr_mult"], int(info["differs"]),
+                        round(float(alert.get("score", 0) or 0), 2)])
+        seen.add(key)
+        if os.path.getsize(path) > 8 * 1024 * 1024:
+            _enforce_csv_size_cap(path, 6, date_columns=("date",))
+    except Exception as e:
+        log(f"shadow_stop log error: {type(e).__name__}")
+
+
+def _attach_shadow_stop(alert: dict, df, candidate) -> None:
+    """Observation only: adds alert['meta']['shadow_stop'] and a CSV row. Never changes stop_loss/target/score."""
+    if not SHADOW_STOP_ENABLED:
+        return
+    try:
+        if getattr(candidate, "status", None) != ENTRY_READY:
+            return
+        info = compute_shadow_stop(alert.get("planned_entry"), alert.get("stop_loss"), _shadow_atr14(df))
+        if info is None:
+            return
+        meta = alert.get("meta")
+        if not isinstance(meta, dict):
+            return
+        meta["shadow_stop"] = info
+        _shadow_log_row(alert, info)
+        if info["differs"]:
+            log(f"{alert.get('ticker')}: 🔎 shadow_stop {info['shadow_stop']:.2f} ({info['shadow_atr_mult']:.1f} ATR) vs live structural "
+                f"{info['structural_stop']:.2f} ({info['structural_atr_mult']:.1f} ATR) — observation only")
+    except Exception as e:
+        log(f"shadow_stop error: {type(e).__name__}")
+
+
 def _v9_pattern_candidate_to_alert(candidate: PatternCandidate) -> dict:
     """Convert a V9 PatternCandidate to the legacy alert structure used by the scanner."""
     meta = dict(candidate.meta or {})
@@ -7132,7 +7254,9 @@ def append_v9_pattern_candidates(symbol: str, df: pd.DataFrame, candidates: list
         for candidate in v9_candidates:
             if candidate.status == REJECTED and not V9_INCLUDE_REJECTED_DEBUG:
                 continue
-            candidates.append(_v9_pattern_candidate_to_alert(candidate))
+            _alert = _v9_pattern_candidate_to_alert(candidate)
+            _attach_shadow_stop(_alert, df, candidate)   # v9.8.1: observation only
+            candidates.append(_alert)
             added += 1
             if DEBUG_SCAN_REASONS:
                 log(f"{symbol}: 🧩 V9 candidate — {format_candidate_for_log(candidate)}")
@@ -9900,6 +10024,7 @@ def open_position(alert: dict) -> None:
             "entry": entry,
             "stop_initial": stop,
             "stop_current": stop,  # compatibility: V9.2 keeps this equal to stop_initial
+            "shadow_stop": (alert.get("meta") or {}).get("shadow_stop"),  # v9.8.1: observation only, never used for exits
             "target": target,
             "target_reference": target,
             "date_open": datetime.now().strftime("%Y-%m-%d"),
@@ -14067,6 +14192,7 @@ def main() -> None:
         f"FTD day>={QQQ_REV_FTD_MIN_DAY} gain>={QQQ_REV_FTD_MIN_GAIN * 100:.2f}% + close>MA{QQQ_REV_MA_WINDOW}, TIER_1 gate dd>="
         f"{(QQQ_REV_TIER1_MIN_DRAWDOWN or 0) * 100:.0f}%, TIER_2 after {QQQ_REV_TIER2_SESSIONS} sessions, second-FTD TIER_2={QQQ_REV_TIER2_SECOND_FTD}, "
         f"reset >-{QQQ_REV_RESET_DRAWDOWN * 100:.0f}%)")
+    log(f"v9.8.1 switches: SHADOW_STOP_ENABLED={SHADOW_STOP_ENABLED} (observation only; structural stop clamped to {SHADOW_STOP_MIN_ATR:g}-{SHADOW_STOP_MAX_ATR:g} ATR14; live stop unchanged)")
     log(f"Market cap threshold: ${MIN_MARKET_CAP_USD/1e9:.1f}B | Pipeline: screener cache → precheck unknowns → fail-open only if unresolved")
     log(f"Entry Ready threshold: quality>={ENTRY_READY_MIN_SCORE:.1f} | candidate_score>={ENTRY_CANDIDATE_MIN_SCORE:.1f}")
     log("RESET VERIFIED FIX FILE")
@@ -14434,4 +14560,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# END OF FILE - stock_scanner_unified.py v9.8.0 (2026-12-02)
+# END OF FILE - stock_scanner_unified.py v9.8.1 (2026-12-10)
