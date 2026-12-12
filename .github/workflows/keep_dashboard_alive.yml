@@ -23,13 +23,21 @@ jobs:
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page()
-              page.goto(URL, timeout=60000)
+              resp = page.goto(URL, timeout=60000)
+              print("HTTP status:", resp.status if resp else "none")
               time.sleep(8)
+              print("page title:", page.title())
+              clicked = False
               for target in [page] + page.frames:
                   btn = target.locator("button:has-text(\"Yes, get this app back up\")")
                   if btn.count() > 0:
                       btn.first.click()
+                      clicked = True
+                      print("wake button FOUND and clicked - app was asleep")
                       time.sleep(30)
+                      print("title after wake:", page.title())
                       break
+              if not clicked:
+                  print("wake button not found - app was already awake")
               browser.close()
           '
