@@ -54,13 +54,16 @@ stock_scanner_unified.py
   V9.8.1: Shadow Stop — תצפית בלבד. לכל מועמד ENTRY_READY נרשם Stop חלופי (Stop מבני בטווח 2-4 ATR14) ב-meta.shadow_stop,
   בפוזיציה (shadow_stop) ובקובץ scanner_state/shadow_stop_log.csv. ה-Stop החי (stop_loss/stop_initial), ההתראות, הדירוג, גודל הפוזיציה
   והיציאות לא משתנים. כיבוי: SHADOW_STOP_ENABLED=false.
+  V9.8.2: Shadow Exit — תצפית בלבד. לכל פוזיציה פתוחה נרשם מתי יציאת EMA21 מושהית (אחרי +1R, סגירה מתחת EMA21) הייתה יוצאת,
+  ב-position['shadow_exit'] ובקובץ scanner_state/shadow_exit_log.csv (ARMED / SHADOW_EXIT / LIVE_CLOSE). מנוע היציאה החי לא משתנה.
+  כיבוי: SHADOW_EXIT_ENABLED=false.
 """
 
 # ============================================================
 # RESET VERIFIED FIX FILE — 2026-09-30 V9.3
 # This marker proves this is the rebuilt fixed file, not an old download copy.
 # ============================================================
-CODE_VERSION = "2026-12-10-v9.8.1-swing"
+CODE_VERSION = "2026-12-12-v9.8.2-swing"
 RESET_VERIFIED_FIX_FILE = True
 
 
@@ -10052,6 +10055,150 @@ def open_position(alert: dict) -> None:
         log(f"open_position error: {e}")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# v9.8.2 Shadow Exit — OBSERVATION ONLY.
+# For every open position, track what a "delayed EMA21" exit would have done: no action until the best closed high reaches
+# +SHADOW_EXIT_ARM_R x R above entry (R = entry - stop_initial), then exit on the first daily CLOSE below EMA21.
+# The live exit engine (Profit Protection / Exit Intelligence / initial stop) is not read, changed or influenced.
+# Output: position["shadow_exit"] and scanner_state/shadow_exit_log.csv (events ARMED, SHADOW_EXIT, LIVE_CLOSE).
+# ---------------------------------------------------------------------------------------------------------------------
+SHADOW_EXIT_ENABLED = os.getenv("SHADOW_EXIT_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+SHADOW_EXIT_ARM_R = float(os.getenv("SHADOW_EXIT_ARM_R", "1.0"))          # arm once the best closed high is this many R above entry
+SHADOW_EXIT_EMA_SPAN = int(os.getenv("SHADOW_EXIT_EMA_SPAN", "21"))        # exit on a daily close below this EMA once armed
+SHADOW_EXIT_LOG_FILE = os.getenv("SHADOW_EXIT_LOG_FILE", "shadow_exit_log.csv")
+SHADOW_EXIT_METHOD = "ema_after_arm_r"
+_SHADOW_EXIT_FIELDS = ["date", "ticker", "pattern", "event", "date_open", "entry", "stop_initial", "r_unit_pct", "armed_date",
+                       "shadow_exit_date", "shadow_exit_price", "shadow_pnl_pct", "shadow_r", "live_close_date", "live_close_price",
+                       "live_pnl_pct", "live_exit_kind", "delta_pnl_pct", "max_r", "method"]
+_SHADOW_EXIT_KEYS_SEEN: dict = {}
+
+
+def compute_shadow_exit(closed: pd.DataFrame | None, entry, stop_initial, date_open, arm_r: float | None = None,
+                        span: int | None = None) -> dict | None:
+    """Pure function. `closed` = CLOSED daily bars with lower-case open/high/low/close and a date index.
+    Bars strictly before `date_open` are ignored for the trade but warm up the EMA. Returns None on unusable input; never raises.
+    Order inside a bar (same as the research simulator): initial-stop check on the close, then arming from the bar's high,
+    then the EMA exit on the same close (a bar that arms the rule may also trigger it)."""
+    try:
+        arm_r = SHADOW_EXIT_ARM_R if arm_r is None else float(arm_r)
+        span = SHADOW_EXIT_EMA_SPAN if span is None else int(span)
+        entry, stop_initial = float(entry), float(stop_initial)
+        if not (np.isfinite(entry) and np.isfinite(stop_initial)) or entry <= 0 or not (0 < stop_initial < entry) or arm_r <= 0 or span < 2:
+            return None
+        if closed is None or len(closed) == 0 or not all(c in closed.columns for c in ("high", "close")):
+            return None
+        idx = pd.DatetimeIndex(closed.index)
+        if idx.tz is not None:
+            idx = idx.tz_localize(None)
+        idx = idx.normalize()
+        close = pd.to_numeric(closed["close"], errors="coerce").to_numpy(float)
+        high = pd.to_numeric(closed["high"], errors="coerce").to_numpy(float)
+        ema = pd.Series(close).ewm(span=span, adjust=False).mean().to_numpy(float)
+        t0 = pd.Timestamp(date_open).normalize()
+        r_unit = entry - stop_initial
+        out = {"method": SHADOW_EXIT_METHOD, "arm_r": arm_r, "ema_span": span, "entry": entry, "stop_initial": stop_initial,
+               "r_unit_pct": round(r_unit / entry * 100.0, 3), "status": "WATCHING", "armed": False, "armed_date": None,
+               "exit_date": None, "exit_price": None, "pnl_pct": None, "r_multiple": None, "max_r": 0.0, "bars": 0,
+               "asof": None}
+        hh = -np.inf
+        for i in range(len(close)):
+            if idx[i] < t0 or not np.isfinite(close[i]) or not np.isfinite(high[i]):
+                continue
+            out["bars"] += 1
+            out["asof"] = str(idx[i].date())
+            def _stop_exit(kind, px=close[i]):
+                out.update(status=kind, exit_date=str(idx[i].date()), exit_price=round(float(px), 4),
+                           pnl_pct=round((px - entry) / entry * 100.0, 2), r_multiple=round((px - entry) / r_unit, 3))
+            if close[i] <= stop_initial:
+                _stop_exit("INITIAL_STOP")
+                break
+            hh = max(hh, high[i])
+            out["max_r"] = round((hh - entry) / r_unit, 3)
+            if not out["armed"] and (hh - entry) / r_unit >= arm_r:
+                out["armed"] = True
+                out["armed_date"] = str(idx[i].date())
+                out["status"] = "ARMED"
+            if out["armed"] and close[i] < ema[i]:
+                _stop_exit("SHADOW_EXIT")
+                break
+        return out
+    except Exception:
+        return None
+
+
+def _shadow_exit_log_row(p: dict, event: str, info: dict) -> None:
+    """Append one CSV row per (ticker, date_open, event). Failure never propagates."""
+    try:
+        path = _state_path(SHADOW_EXIT_LOG_FILE)
+        key = (str(p.get("ticker", "")), str(p.get("date_open", "")), event)
+        seen = _SHADOW_EXIT_KEYS_SEEN.get(path)
+        if seen is None:
+            seen = set()
+            if os.path.exists(path):
+                try:
+                    old = pd.read_csv(path, dtype=str, keep_default_na=False, usecols=["ticker", "date_open", "event"])
+                    seen = {(r.ticker, r.date_open, r.event) for r in old.itertuples()}
+                except Exception:
+                    seen = set()
+            _SHADOW_EXIT_KEYS_SEEN[path] = seen
+        if key in seen:
+            return
+        live_pnl = p.get("pnl_pct") if p.get("closed") else None
+        sh_pnl = info.get("pnl_pct") if info.get("status") in ("SHADOW_EXIT", "INITIAL_STOP") else None
+        delta = (round(float(sh_pnl) - float(live_pnl), 2)
+                 if event == "LIVE_CLOSE" and _is_finite_number(sh_pnl) and _is_finite_number(live_pnl) else "")
+        new_file = not os.path.exists(path) or os.path.getsize(path) == 0
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        import csv as _csv
+        with open(path, "a", encoding="utf-8", newline="") as fh:
+            w = _csv.writer(fh)
+            if new_file:
+                w.writerow(_SHADOW_EXIT_FIELDS)
+            w.writerow([datetime.now().strftime("%Y-%m-%d"), key[0], p.get("pattern", ""), event, key[1], info.get("entry"),
+                        info.get("stop_initial"), info.get("r_unit_pct"), info.get("armed_date") or "",
+                        info.get("exit_date") or "" if info.get("status") in ("SHADOW_EXIT", "INITIAL_STOP") else "",
+                        info.get("exit_price") if info.get("status") in ("SHADOW_EXIT", "INITIAL_STOP") else "",
+                        sh_pnl if sh_pnl is not None else "",
+                        info.get("r_multiple") if info.get("status") in ("SHADOW_EXIT", "INITIAL_STOP") else "",
+                        p.get("close_date") or "" if event == "LIVE_CLOSE" else "", p.get("close_price") if event == "LIVE_CLOSE" else "",
+                        live_pnl if event == "LIVE_CLOSE" and live_pnl is not None else "",
+                        p.get("exit_kind") or "" if event == "LIVE_CLOSE" else "", delta, info.get("max_r"), info.get("method")])
+        seen.add(key)
+        if os.path.getsize(path) > 8 * 1024 * 1024:
+            _enforce_csv_size_cap(path, 6, date_columns=("date",))
+    except Exception as e:
+        log(f"shadow_exit log error: {type(e).__name__}")
+
+
+def _shadow_exit_track(p: dict, df) -> None:
+    """Observation only. Called by run_position_tracker AFTER the live decision for this position was taken. Only writes
+    p['shadow_exit'] and CSV rows; never reads or changes stop/exit fields, never raises."""
+    if not SHADOW_EXIT_ENABLED:
+        return
+    try:
+        closed = _closed_daily_frame(df)
+        info = compute_shadow_exit(closed, p.get("entry"), p.get("stop_initial", p.get("stop_current")), p.get("date_open"))
+        if info is None:
+            return
+        prev = p.get("shadow_exit") if isinstance(p.get("shadow_exit"), dict) else {}
+        logged = list(prev.get("logged", []))
+        if info["armed"] and "ARMED" not in logged:
+            _shadow_exit_log_row(p, "ARMED", info)
+            logged.append("ARMED")
+        if info["status"] == "SHADOW_EXIT" and "SHADOW_EXIT" not in logged:
+            _shadow_exit_log_row(p, "SHADOW_EXIT", info)
+            logged.append("SHADOW_EXIT")
+            log(f"{p.get('ticker')}: 🔎 shadow_exit would have exited {info['exit_date']} @ {info['exit_price']:.2f} "
+                f"({info['pnl_pct']:+.1f}%, {info['r_multiple']:+.2f}R) — observation only")
+        if p.get("closed") and "LIVE_CLOSE" not in logged:
+            _shadow_exit_log_row(p, "LIVE_CLOSE", info)
+            logged.append("LIVE_CLOSE")
+        info["logged"] = logged
+        p["shadow_exit"] = info
+    except Exception as e:
+        log(f"shadow_exit error: {type(e).__name__}")
+
+
 def run_position_tracker(send_exit_email_fn=None) -> list[dict]:
     """
     V9.2 position tracker:
@@ -10171,6 +10318,8 @@ def run_position_tracker(send_exit_email_fn=None) -> list[dict]:
                     f"   📈 {ticker}: {price_now:.2f} | P&L={pnl_pct:+.1f}% | max={float(p.get('max_profit_pct',0) or 0):+.1f}% | "
                     f"initial_stop={stop_initial:.2f} | profit_floor={floor_txt} | exit={status} score={float(intel.get('score',0) or 0):.0f}{target_flag} | signals={sig_txt}{_position_earnings_log(ticker)}"
                 )
+
+            _shadow_exit_track(p, df)   # v9.8.2: observation only (after the live decision)
 
         except Exception as e:
             log(f"   position_tracker error for {ticker}: {e}")
@@ -14192,6 +14341,7 @@ def main() -> None:
         f"FTD day>={QQQ_REV_FTD_MIN_DAY} gain>={QQQ_REV_FTD_MIN_GAIN * 100:.2f}% + close>MA{QQQ_REV_MA_WINDOW}, TIER_1 gate dd>="
         f"{(QQQ_REV_TIER1_MIN_DRAWDOWN or 0) * 100:.0f}%, TIER_2 after {QQQ_REV_TIER2_SESSIONS} sessions, second-FTD TIER_2={QQQ_REV_TIER2_SECOND_FTD}, "
         f"reset >-{QQQ_REV_RESET_DRAWDOWN * 100:.0f}%)")
+    log(f"v9.8.2 switches: SHADOW_EXIT_ENABLED={SHADOW_EXIT_ENABLED} (observation only; exit below EMA{SHADOW_EXIT_EMA_SPAN} after +{SHADOW_EXIT_ARM_R:g}R; live exits unchanged)")
     log(f"v9.8.1 switches: SHADOW_STOP_ENABLED={SHADOW_STOP_ENABLED} (observation only; structural stop clamped to {SHADOW_STOP_MIN_ATR:g}-{SHADOW_STOP_MAX_ATR:g} ATR14; live stop unchanged)")
     log(f"Market cap threshold: ${MIN_MARKET_CAP_USD/1e9:.1f}B | Pipeline: screener cache → precheck unknowns → fail-open only if unresolved")
     log(f"Entry Ready threshold: quality>={ENTRY_READY_MIN_SCORE:.1f} | candidate_score>={ENTRY_CANDIDATE_MIN_SCORE:.1f}")
@@ -14560,4 +14710,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# END OF FILE - stock_scanner_unified.py v9.8.1 (2026-12-10)
+# END OF FILE - stock_scanner_unified.py v9.8.2 (2026-12-12)
