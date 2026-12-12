@@ -17,14 +17,19 @@ jobs:
           python -c '
           from playwright.sync_api import sync_playwright
           import time
+
+          URL = "https://stock-scanner-bqfb229ehntocj5ot3wrze.streamlit.app/"
+
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page()
-              page.goto("https://streamlit.app", timeout=60000)
-              time.sleep(5)
-              btn = page.locator("button:has-text(\"Yes, get this app back up\")")
-              if btn.count() > 0:
-                  btn.click()
-                  time.sleep(25)
+              page.goto(URL, timeout=60000)
+              time.sleep(8)
+              for target in [page] + page.frames:
+                  btn = target.locator("button:has-text(\"Yes, get this app back up\")")
+                  if btn.count() > 0:
+                      btn.first.click()
+                      time.sleep(30)
+                      break
               browser.close()
           '
