@@ -7,7 +7,7 @@ on:
     # נעילה יומית מונעת סריקה כפולה. החסימה לפי היום והשעה נבדקת לפני checkout.
     - cron: "17,47 1-2 * * *"
       timezone: "Asia/Jerusalem"
-    - cron: "7,22,37,52 3-9 * * *"
+    - cron: "7,22,37,52 1-9 * * *"
       timezone: "Asia/Jerusalem"
 
   workflow_dispatch:
@@ -79,7 +79,7 @@ jobs:
 
             # ריצה מתוזמנת סורקת רק בחלון 00:00-13:59 שעון ישראל: אחרי סגירת המסחר בארה"ב
             # ולפני הפתיחה. ריצה מתוזמנת שהתעכבה אל הערב יוצאת בלי לסרוק. ריצה ידנית לא מוגבלת לחלון.
-            if [[ "${TRIGGER_EVENT:-schedule}" != "workflow_dispatch" ]] && (( 10#$hour > 13 )); then
+            if [[ "${TRIGGER_EVENT:-schedule}" != "workflow_dispatch" ]] && (( 10#$hour > 15 )); then
               CALENDAR_REASON="Scheduled run outside the 00:00-13:59 Israel window — scanner blocked."
               return 1
             fi
