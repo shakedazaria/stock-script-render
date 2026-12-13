@@ -125,6 +125,7 @@ jobs:
         if: steps.calendar.outputs.allowed == 'true'
         uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
           fetch-depth: 0
 
@@ -261,11 +262,29 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "No scanner state changes."
-          else
-            git commit -m "Update scanner state"
-            git pull --rebase origin main
-            git push origin main
+            exit 0
           fi
+          git commit -m "Update scanner state"
+          OURS=$(git rev-parse HEAD)
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            git checkout "$OURS" -- scanner_state
+            git add scanner_state/
+            if git diff --cached --quiet; then
+              echo "scanner_state already identical on main."
+              exit 0
+            fi
+            git commit -m "Update scanner state"
+            if git push origin HEAD:main; then
+              echo "Scanner state pushed (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt) - retrying."
+            sleep $((attempt * 5))
+          done
+          echo "Could not push scanner state after 5 attempts."
+          exit 1
 
       - name: Upload scanner state artifact
         if: always() && steps.scanner.outputs.execution_started == 'true'
