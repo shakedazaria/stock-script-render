@@ -1,36 +1,36 @@
 {
-  "market_date": "2026-12-15",
-  "saved_at": "2026-12-16T11:11:22",
+  "market_date": "2026-12-16",
+  "saved_at": "2026-12-17T04:02:32",
   "candles": {
     "Yahoo:SPY": {
       "source": "Yahoo:SPY",
       "symbol": "SPY",
-      "date": "2026-12-14",
-      "open": 707.549988,
-      "high": 711.640015,
-      "low": 697.330017,
-      "close": 697.429993,
-      "volume": 51787600
+      "date": "2026-12-16",
+      "open": 691.900024,
+      "high": 698.619995,
+      "low": 687.76001,
+      "close": 696.150024,
+      "volume": 64714200
     },
     "Yahoo:QQQ": {
       "source": "Yahoo:QQQ",
       "symbol": "QQQ",
-      "date": "2026-12-14",
-      "open": 641.580017,
-      "high": 650.159973,
-      "low": 631.73999,
-      "close": 631.799988,
-      "volume": 38952900
+      "date": "2026-12-16",
+      "open": 635.359985,
+      "high": 641.919983,
+      "low": 627.830017,
+      "close": 638.940002,
+      "volume": 49334900
     },
     "TwelveData:SPY": {
       "source": "TwelveData:SPY",
       "symbol": "SPY",
-      "date": "2026-12-15",
-      "open": 701.15002,
-      "high": 701.88,
-      "low": 688.45001,
-      "close": 688.57001,
-      "volume": 74816897
+      "date": "2026-12-16",
+      "open": 691.90002,
+      "high": 698.62,
+      "low": 687.76001,
+      "close": 696.15002,
+      "volume": 64714200
     }
   }
 }
