@@ -20,3 +20,9 @@ date_sent,ticker,pattern,entry,stop,target,score,rr,price_5d,price_10d,price_20d
 2026-11-03,PEBO,Darvas Box Breakout,39.5,36.24,47.66,81.8,2.5,,,,,,,False
 2026-11-12,RSG,Breakout Retest Entry,249.34,239.93,280.58,85.2,3.32,,,,,,,False
 2026-12-01,SWIM,Darvas Box Breakout,8.57,7.81,10.48,86.0,2.5,,,,,,,False
+2026-12-20,ZETA,Darvas Box Breakout,38.92,32.39,55.25,84.0,2.5,,,,,,,False
+2026-12-20,RAL,Flat Base / Rectangle Breakout,79.21,68.71,105.45,86.0,2.5,,,,,,,False
+2026-12-20,LOAR,Flat Base / Rectangle Breakout,80.4,68.91,109.12,79.0,2.5,,,,,,,False
+2026-12-20,PRG,Darvas Box Breakout,45.88,42.15,55.21,78.0,2.5,,,,,,,False
+2026-12-20,HNGE,Flat Base / Rectangle Breakout,131.15,113.45,175.4,85.0,2.5,,,,,,,False
+2026-12-20,VZ,Flat Base / Rectangle Breakout,50.11,46.98,57.93,78.0,2.5,,,,,,,False

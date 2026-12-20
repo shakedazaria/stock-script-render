@@ -9,5 +9,71 @@
       }
     ]
   },
-  "SWIM_Darvas Box Breakout_66": "2026-12-01T22:36:47.153512"
+  "SWIM_Darvas Box Breakout_66": "2026-12-01T22:36:47.153512",
+  "ZETA": {
+    "time": 1797736411.451518,
+    "patterns": [
+      {
+        "name": "Darvas Box Breakout",
+        "level": 38.92,
+        "time": 1797736411.451518
+      }
+    ]
+  },
+  "ZETA_Darvas Box Breakout_66": "2026-12-20T03:13:31.451520",
+  "RAL": {
+    "time": 1797736411.474512,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 79.21,
+        "time": 1797736411.474512
+      }
+    ]
+  },
+  "RAL_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.474515",
+  "LOAR": {
+    "time": 1797736411.494619,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 80.4,
+        "time": 1797736411.494619
+      }
+    ]
+  },
+  "LOAR_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.494622",
+  "PRG": {
+    "time": 1797736411.514234,
+    "patterns": [
+      {
+        "name": "Darvas Box Breakout",
+        "level": 45.88,
+        "time": 1797736411.514234
+      }
+    ]
+  },
+  "PRG_Darvas Box Breakout_66": "2026-12-20T03:13:31.514236",
+  "HNGE": {
+    "time": 1797736411.532565,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 131.14999,
+        "time": 1797736411.532565
+      }
+    ]
+  },
+  "HNGE_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.532567",
+  "VZ": {
+    "time": 1797736411.552337,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 50.11,
+        "time": 1797736411.552337
+      }
+    ]
+  },
+  "VZ_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.552339"
 }
