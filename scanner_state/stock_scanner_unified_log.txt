@@ -40750,3 +40750,19 @@
 [2026-12-20 03:13:40] 🧪 V9.3 ENTRY FUNNEL — by pattern: Darvas Box Breakout: ready=13, watch=301 | EMA21/MA50 Pullback Bounce: ready=4, watch=293 | VCP Breakout: ready=8, watch=230 | Flat Base / Rectangle Breakout: ready=6, watch=148 | Breakout Retest Entry: ready=0, watch=14 | Falling Wedge: ready=0, watch=9 | Bullish Triangle: ready=0, watch=2
 [2026-12-20 03:13:40] 💾 Market scan date saved: 2026-12-18
 [2026-12-20 03:13:40] 💾 Market candle fingerprint saved: 3 source(s) → scanner_state/last_market_scan_state.json
+[2026-12-21 01:57:46] ============================================================
+[2026-12-21 01:57:46] Stock Scanner Unified — START
+[2026-12-21 01:57:46] Code version: 2026-12-12-v9.8.2-swing
+[2026-12-21 01:57:46] v9.7.6 switches: RS_MODE=swing | EARNINGS_EXIT=True (lead=1, probable=True) | MEDIAN_LIQUIDITY=False | SMART_MONEY=False (rank) | WEEKLY_ALIGN=off | SWING_EXIT_ENGINE=True
+[2026-12-21 01:57:46] v9.7.7 switches: SMART_MONEY_ACCEL=False (footprint window=10, min_prints=2, bonus=4) | AUTO_APPLY_LEARNING=False | THRESHOLD_LEARNING=True (scope=current)
+[2026-12-21 01:57:46] v9.7.8 switches: ALPHA_BOOST=False (rank-only; cmf_streak=5, cmf_bonus=6, compress_max=4, cap=10)
+[2026-12-21 01:57:46] v9.8.0 switches: QQQ_REVERSAL_ENABLED=True (arm -10% of 52w closing high, FTD day>=4 gain>=1.25% + close>MA50, TIER_1 gate dd>=5%, TIER_2 after 10 sessions, second-FTD TIER_2=False, reset >-5%)
+[2026-12-21 01:57:46] v9.8.2 switches: SHADOW_EXIT_ENABLED=True (observation only; exit below EMA21 after +1R; live exits unchanged)
+[2026-12-21 01:57:46] v9.8.1 switches: SHADOW_STOP_ENABLED=True (observation only; structural stop clamped to 2-4 ATR14; live stop unchanged)
+[2026-12-21 01:57:46] Market cap threshold: $1.0B | Pipeline: screener cache → precheck unknowns → fail-open only if unresolved
+[2026-12-21 01:57:46] Entry Ready threshold: quality>=60.0 | candidate_score>=35.0
+[2026-12-21 01:57:46] RESET VERIFIED FIX FILE
+[2026-12-21 01:57:46] ============================================================
+[2026-12-21 01:57:56] 🛡️ Market Day Guard candles: Yahoo:SPY=2026-12-18 close=727.390015 vol=101620700, Yahoo:QQQ=2026-12-18 close=677.900024 vol=64045000, TwelveData:SPY=2026-12-18 close=727.39001 vol=101620700
+[2026-12-21 01:57:56] 🗓️ Market Day Guard: אין תאריך חדש ואין שינוי ב-OHLCV מאז הסריקה האחרונה (2026-12-18); אומת מול 2 מקור/ות זהים
+[2026-12-21 01:57:56] ⏸️ No new market session — exiting before scan to prevent duplicate alerts.
