@@ -26,3 +26,6 @@ date_sent,ticker,pattern,entry,stop,target,score,rr,price_5d,price_10d,price_20d
 2026-12-20,PRG,Darvas Box Breakout,45.88,42.15,55.21,78.0,2.5,,,,,,,False
 2026-12-20,HNGE,Flat Base / Rectangle Breakout,131.15,113.45,175.4,85.0,2.5,,,,,,,False
 2026-12-20,VZ,Flat Base / Rectangle Breakout,50.11,46.98,57.93,78.0,2.5,,,,,,,False
+2026-12-22,SONO,Darvas Box Breakout,20.88,17.73,28.75,83.0,2.5,,,,,,,False
+2026-12-22,RELY,Darvas Box Breakout,27.49,23.27,38.05,79.0,2.5,,,,,,,False
+2026-12-22,TDOC,VCP Breakout,9.04,7.34,14.15,79.0,3.0,,,,,,,False

@@ -1,2 +1,4 @@
 date,ticker,pattern,event,date_open,entry,stop_initial,r_unit_pct,armed_date,shadow_exit_date,shadow_exit_price,shadow_pnl_pct,shadow_r,live_close_date,live_close_price,live_pnl_pct,live_exit_kind,delta_pnl_pct,max_r,method
 2026-12-13,SWIM,Darvas Box Breakout,ARMED,2026-12-01,8.57,7.805775,8.917,2026-12-11,,,,,,,,,,1.237,ema_after_arm_r
+2026-12-22,SWIM,Darvas Box Breakout,SHADOW_EXIT,2026-12-01,8.57,7.805775,8.917,2026-12-11,2026-12-21,8.66,1.05,0.118,,,,,,1.322,ema_after_arm_r
+2026-12-22,SWIM,Darvas Box Breakout,LIVE_CLOSE,2026-12-01,8.57,7.805775,8.917,2026-12-11,2026-12-21,8.66,1.05,0.118,2026-12-22,8.65999984741211,1.05,REVERSAL_EXIT,0.0,1.322,ema_after_arm_r

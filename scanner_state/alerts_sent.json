@@ -75,5 +75,38 @@
       }
     ]
   },
-  "VZ_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.552339"
+  "VZ_Flat Base / Rectangle Breakout_66": "2026-12-20T03:13:31.552339",
+  "SONO": {
+    "time": 1797915909.039668,
+    "patterns": [
+      {
+        "name": "Darvas Box Breakout",
+        "level": 20.88,
+        "time": 1797915909.039668
+      }
+    ]
+  },
+  "SONO_Darvas Box Breakout_66": "2026-12-22T05:05:09.039670",
+  "RELY": {
+    "time": 1797915909.055005,
+    "patterns": [
+      {
+        "name": "Darvas Box Breakout",
+        "level": 27.49,
+        "time": 1797915909.055005
+      }
+    ]
+  },
+  "RELY_Darvas Box Breakout_66": "2026-12-22T05:05:09.055007",
+  "TDOC": {
+    "time": 1797915909.068371,
+    "patterns": [
+      {
+        "name": "VCP Breakout",
+        "level": 9.04,
+        "time": 1797915909.068371
+      }
+    ]
+  },
+  "TDOC_VCP Breakout_66": "2026-12-22T05:05:09.068372"
 }
