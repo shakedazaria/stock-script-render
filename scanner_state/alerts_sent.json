@@ -108,5 +108,27 @@
       }
     ]
   },
-  "TDOC_VCP Breakout_66": "2026-12-22T05:05:09.068372"
+  "TDOC_VCP Breakout_66": "2026-12-22T05:05:09.068372",
+  "SGRY": {
+    "time": 1798087263.965044,
+    "patterns": [
+      {
+        "name": "VCP Breakout",
+        "level": 27.84,
+        "time": 1798087263.965044
+      }
+    ]
+  },
+  "SGRY_VCP Breakout_66": "2026-12-24T04:41:03.965046",
+  "NAT": {
+    "time": 1798087263.981489,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 7.62,
+        "time": 1798087263.981489
+      }
+    ]
+  },
+  "NAT_Flat Base / Rectangle Breakout_66": "2026-12-24T04:41:03.981491"
 }
