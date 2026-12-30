@@ -16,3 +16,4 @@ date,ticker,pattern,planned_entry,structural_stop,shadow_stop,atr14,atr_pct,stru
 2026-12-24,SGRY,Flat Base / Rectangle Breakout,27.84,25.4521,26.0957,0.4361,1.566,5.476,4.0,1,100.0
 2026-12-24,SGRY,Darvas Box Breakout,27.84,25.4521,26.0957,0.4361,1.566,5.476,4.0,1,100.0
 2026-12-24,SGRY,VCP Breakout,27.84,25.4521,26.0957,0.4361,1.566,5.476,4.0,1,100.0
+2026-12-30,HNGE,Breakout Retest Entry,132.27,128.4644,124.2679,4.0011,3.025,0.951,2.0,1,100.0
