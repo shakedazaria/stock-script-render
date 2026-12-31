@@ -130,5 +130,16 @@
       }
     ]
   },
-  "NAT_Flat Base / Rectangle Breakout_66": "2026-12-24T04:41:03.981491"
+  "NAT_Flat Base / Rectangle Breakout_66": "2026-12-24T04:41:03.981491",
+  "EE": {
+    "time": 1798692592.925967,
+    "patterns": [
+      {
+        "name": "Flat Base / Rectangle Breakout",
+        "level": 44.060001,
+        "time": 1798692592.925967
+      }
+    ]
+  },
+  "EE_Flat Base / Rectangle Breakout_66": "2026-12-31T04:49:52.925969"
 }

@@ -31,3 +31,4 @@ date_sent,ticker,pattern,entry,stop,target,score,rr,price_5d,price_10d,price_20d
 2026-12-22,TDOC,VCP Breakout,9.04,7.34,14.15,79.0,3.0,,,,,,,False
 2026-12-24,SGRY,VCP Breakout,27.84,25.45,35.0,81.0,3.0,,,,,,,False
 2026-12-24,NAT,Flat Base / Rectangle Breakout,7.62,5.85,12.04,78.0,2.5,,,,,,,False
+2026-12-31,EE,Flat Base / Rectangle Breakout,44.06,36.77,62.3,88.0,2.5,,,,,,,False
